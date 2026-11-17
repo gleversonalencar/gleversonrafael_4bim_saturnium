@@ -1,0 +1,283 @@
+
+/* =========================
+   GENERAL CONFIGURATION
+========================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    overflow: hidden;
+
+    font-family: "Roboto", sans-serif;
+    font-weight: 300;
+
+    background-color: #101B35;
+    color: #FFFFFF;
+}
+
+
+/* =========================
+   BACKGROUND
+========================= */
+
+.space-background {
+    position: fixed;
+    inset: 0;
+
+    background-image: url("/references/landing-background.png");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+
+    z-index: -1;
+}
+
+
+/* =========================
+   NAVIGATION BAR
+========================= */
+
+.navbar {
+    position: absolute;
+    top: 0;
+    right: 0;
+
+    width: 100%;
+    padding: 40px 3%;
+
+    display: flex;
+    justify-content: flex-end;
+
+    z-index: 2;
+}
+
+.navigation {
+    display: flex;
+    align-items: center;
+    gap: 45px;
+}
+
+.nav-item {
+    color: #FFFFFF;
+
+    font-family: "Roboto", sans-serif;
+    font-weight: 300;
+
+    font-size: clamp(18px, 1.1vw, 24px);
+
+    text-decoration: none;
+    cursor: default;
+}
+
+/* Log-in button */
+
+.login-button {
+    padding: 10px 30px;
+
+    border: 1px solid #FFFFFF;
+    border-radius: 50px;
+
+    color: #FFFFFF;
+
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+.login-button:hover {
+    background-color: #FFFFFF;
+    color: #101B35;
+}
+
+
+/* =========================
+   HERO SECTION
+========================= */
+
+.landing-content {
+    position: relative;
+
+    min-height: 100vh;
+
+    display: flex;
+    justify-content: center;
+
+    text-align: center;
+
+    z-index: 1;
+}
+
+.hero {
+    position: absolute;
+
+    top: 21vh;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    gap: 25px;
+
+    width: 100%;
+    padding: 0 20px;
+}
+
+/* Main title */
+
+.hero h1 {
+    font-family: "DM Sans", sans-serif;
+    font-weight: 600;
+
+    font-size: clamp(75px, calc(5vw + 25px), 130px);
+
+    color: #FFFFFF;
+    letter-spacing: 1px;
+}
+
+/* Subtitle */
+
+.hero p {
+    font-family: "Roboto", sans-serif;
+    font-weight: 300;
+
+    font-size: clamp(23px, 1.8vw, 34px);
+    line-height: 1.35;
+
+    color: #E0DAFF;
+}
+
+
+/* =========================
+   JOIN BUTTON
+========================= */
+
+.join-button {
+    margin-top: 20px;
+
+    width: 170px;
+    padding: 17px 25px;
+
+    background-color: #FFFFFF;
+    color: #101B35;
+
+    border-radius: 50px;
+
+    font-family: "Roboto", sans-serif;
+    font-weight: 300;
+
+    font-size: 23px;
+    text-align: center;
+
+    cursor: default;
+    transition: 0.3s ease;
+
+    z-index: 2;
+}
+
+
+/* =========================
+   RESPONSIVENESS
+========================= */
+
+@media (min-width: 1600px) {
+
+    .navbar {
+        padding: 50px 4%;
+    }
+
+    .navigation {
+        gap: 60px;
+    }
+
+    .hero {
+        top: 22vh;
+        gap: 32px;
+    }
+
+    .join-button {
+        width: 190px;
+        padding: 20px 30px;
+
+        font-size: 27px;
+    }
+
+}
+
+
+@media (max-width: 768px) {
+
+    .navbar {
+        padding: 25px 5%;
+    }
+
+    .navigation {
+        gap: 20px;
+    }
+
+    .nav-item {
+        font-size: 16px;
+    }
+
+    .login-button {
+        padding: 8px 18px;
+    }
+
+    .hero {
+        top: 22vh;
+        gap: 20px;
+    }
+
+    .hero h1 {
+        font-size: clamp(55px, 9vw, 75px);
+    }
+
+    .hero p {
+        font-size: 20px;
+    }
+
+    .join-button {
+        width: 145px;
+        padding: 14px 20px;
+
+        font-size: 19px;
+    }
+
+}
+
+
+@media (max-width: 480px) {
+
+    .navbar {
+        padding: 20px 4%;
+    }
+
+    .navigation {
+        gap: 13px;
+    }
+
+    .nav-item {
+        font-size: 13px;
+    }
+
+    .login-button {
+        padding: 7px 13px;
+    }
+
+    .hero {
+        top: 23vh;
+        gap: 18px;
+    }
+
+    .hero h1 {
+        font-size: 52px;
+    }
+
+    .hero p {
+        font-size: 17px;
+    }
+
+}
