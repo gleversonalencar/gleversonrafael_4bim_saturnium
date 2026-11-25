@@ -1,77 +1,127 @@
 -- ============================================
--- ACCOUNT (20 rows)
+-- SATURNIUM SAMPLE DATA
 -- ============================================
-INSERT INTO ACCOUNT (unique_username, account_name, account_email) VALUES
-('carlos.mendes',    'Carlos Mendes',      'carlos.mendes@gmail.com'),
-('patricia.lopes',   'Patrícia Lopes',     'patricia.lopes@outlook.com'),
-('ricardo_dias',     'Ricardo Dias',       'ricardo.dias@yahoo.com'),
-('sofia.moreira',    'Sofia Moreira',      'sofia.moreira@gmail.com'),
-('andre.cardoso',    'André Cardoso',      'andre.cardoso@hotmail.com'),
-('mariana.teixeira', 'Mariana Teixeira',   'mariana.teixeira@gmail.com'),
-('gustavo.pinto',    'Gustavo Pinto',      'gustavo.pinto@protonmail.com'),
-('leticia.campos',   'Letícia Campos',     'leticia.campos@gmail.com'),
-('rodrigo_farias',   'Rodrigo Farias',     'rodrigo.farias@outlook.com'),
-('bianca.freitas',   'Bianca Freitas',     'bianca.freitas@gmail.com'),
-('eduardo.nunes',    'Eduardo Nunes',      'eduardo.nunes@yahoo.com'),
-('carolina.ramos',   'Carolina Ramos',     'carolina.ramos@gmail.com'),
-('matheus.duarte',   'Matheus Duarte',     'matheus.duarte@hotmail.com'),
-('renata.azevedo',   'Renata Azevedo',     'renata.azevedo@gmail.com'),
-('henrique.lins',    'Henrique Lins',      'henrique.lins@outlook.com'),
-('paula.vieira',     'Paula Vieira',       'paula.vieira@gmail.com'),
-('samuel.batista',   'Samuel Batista',     'samuel.batista@yahoo.com'),
-('debora.cunha',     'Débora Cunha',       'debora.cunha@gmail.com'),
-('leonardo.melo',    'Leonardo Melo',      'leonardo.melo@hotmail.com'),
-('viviane.castro',   'Viviane Castro',     'viviane.castro@gmail.com');
 
 
 -- ============================================
--- APP_ADMIN (20 rows)
+-- PLANET (20 rows)
+-- Demo password for all sample planets: password (bcrypt hash)
 -- ============================================
-INSERT INTO APP_ADMIN (admin_id, admin_canManageUsers, admin_canManagePosts) VALUES
-('carlos.mendes',    TRUE,  TRUE),
-('patricia.lopes',   TRUE,  FALSE),
-('ricardo_dias',     FALSE, TRUE),
-('sofia.moreira',    TRUE,  TRUE),
-('andre.cardoso',    FALSE, FALSE),
-('mariana.teixeira', FALSE, TRUE),
-('gustavo.pinto',    TRUE,  FALSE),
-('leticia.campos',   FALSE, TRUE),
-('rodrigo_farias',   TRUE,  TRUE),
-('bianca.freitas',   FALSE, FALSE),
-('eduardo.nunes',    TRUE,  FALSE),
-('carolina.ramos',   FALSE, TRUE),
-('matheus.duarte',   FALSE, FALSE),
-('renata.azevedo',   TRUE,  TRUE),
-('henrique.lins',    TRUE,  FALSE),
-('paula.vieira',     FALSE, TRUE),
-('samuel.batista',   FALSE, FALSE),
-('debora.cunha',     TRUE,  TRUE),
-('leonardo.melo',    TRUE,  FALSE),
-('viviane.castro',   FALSE, TRUE);
+INSERT INTO public.PLANET
+    (unique_planetname, planet_name, planet_email, password_hash)
+VALUES
+    ('carlosplanet',    'Carlos'' Planet',      'carlos.planet@gmail.com', '$2b$10$PiKU4SPZ./jRDIMQVv4Q..kliBXOPVLAwmFBl8NUE8HWdUmdPAO6u'),
+    ('patriciaplanet',  'Patricia''s Planet',   'patricia.planet@outlook.com', '$2b$10$PiKU4SPZ./jRDIMQVv4Q..kliBXOPVLAwmFBl8NUE8HWdUmdPAO6u'),
+    ('ricardoplanet',   'Ricardo''s Planet',    'ricardo.planet@yahoo.com', '$2b$10$PiKU4SPZ./jRDIMQVv4Q..kliBXOPVLAwmFBl8NUE8HWdUmdPAO6u'),
+    ('sofiaplanet',     'Sofia''s Planet',      'sofia.planet@gmail.com', '$2b$10$PiKU4SPZ./jRDIMQVv4Q..kliBXOPVLAwmFBl8NUE8HWdUmdPAO6u'),
+    ('andreplanet',     'Andre''s Planet',      'andre.planet@hotmail.com', '$2b$10$PiKU4SPZ./jRDIMQVv4Q..kliBXOPVLAwmFBl8NUE8HWdUmdPAO6u'),
+    ('marianaplanet',   'Mariana''s Planet',    'mariana.planet@gmail.com', '$2b$10$PiKU4SPZ./jRDIMQVv4Q..kliBXOPVLAwmFBl8NUE8HWdUmdPAO6u'),
+    ('gustavoplanet',   'Gustavo''s Planet',    'gustavo.planet@protonmail.com', '$2b$10$PiKU4SPZ./jRDIMQVv4Q..kliBXOPVLAwmFBl8NUE8HWdUmdPAO6u'),
+    ('leticiaplanet',   'Leticia''s Planet',    'leticia.planet@gmail.com', '$2b$10$PiKU4SPZ./jRDIMQVv4Q..kliBXOPVLAwmFBl8NUE8HWdUmdPAO6u'),
+    ('rodrigoplanet',   'Rodrigo''s Planet',    'rodrigo.planet@outlook.com', '$2b$10$PiKU4SPZ./jRDIMQVv4Q..kliBXOPVLAwmFBl8NUE8HWdUmdPAO6u'),
+    ('biancaplanet',    'Bianca''s Planet',     'bianca.planet@gmail.com', '$2b$10$PiKU4SPZ./jRDIMQVv4Q..kliBXOPVLAwmFBl8NUE8HWdUmdPAO6u'),
+    ('eduardoplanet',   'Eduardo''s Planet',    'eduardo.planet@yahoo.com', '$2b$10$PiKU4SPZ./jRDIMQVv4Q..kliBXOPVLAwmFBl8NUE8HWdUmdPAO6u'),
+    ('carolinaplanet',  'Carolina''s Planet',   'carolina.planet@gmail.com', '$2b$10$PiKU4SPZ./jRDIMQVv4Q..kliBXOPVLAwmFBl8NUE8HWdUmdPAO6u'),
+    ('matheusplanet',   'Matheus'' Planet',     'matheus.planet@hotmail.com', '$2b$10$PiKU4SPZ./jRDIMQVv4Q..kliBXOPVLAwmFBl8NUE8HWdUmdPAO6u'),
+    ('renataplanet',    'Renata''s Planet',     'renata.planet@gmail.com', '$2b$10$PiKU4SPZ./jRDIMQVv4Q..kliBXOPVLAwmFBl8NUE8HWdUmdPAO6u'),
+    ('henriqueplanet',  'Henrique''s Planet',   'henrique.planet@outlook.com', '$2b$10$PiKU4SPZ./jRDIMQVv4Q..kliBXOPVLAwmFBl8NUE8HWdUmdPAO6u'),
+    ('paulaplanet',     'Paula''s Planet',      'paula.planet@gmail.com', '$2b$10$PiKU4SPZ./jRDIMQVv4Q..kliBXOPVLAwmFBl8NUE8HWdUmdPAO6u'),
+    ('samuelplanet',    'Samuel''s Planet',     'samuel.planet@yahoo.com', '$2b$10$PiKU4SPZ./jRDIMQVv4Q..kliBXOPVLAwmFBl8NUE8HWdUmdPAO6u'),
+    ('deboraplanet',    'Debora''s Planet',     'debora.planet@gmail.com', '$2b$10$PiKU4SPZ./jRDIMQVv4Q..kliBXOPVLAwmFBl8NUE8HWdUmdPAO6u'),
+    ('leonardoplanet',  'Leonardo''s Planet',   'leonardo.planet@hotmail.com', '$2b$10$PiKU4SPZ./jRDIMQVv4Q..kliBXOPVLAwmFBl8NUE8HWdUmdPAO6u'),
+    ('vivianeplanet',   'Viviane''s Planet',    'viviane.planet@gmail.com', '$2b$10$PiKU4SPZ./jRDIMQVv4Q..kliBXOPVLAwmFBl8NUE8HWdUmdPAO6u');
 
 
 -- ============================================
--- POST (20 rows)
--- post_id is set explicitly; img_id (SERIAL) is auto-generated
+-- APP_ADMIN (16 rows; planets with no admin permissions are regular users)
 -- ============================================
-INSERT INTO POST (post_id, creator_id, caption) VALUES
-(1,  'carlos.mendes',    'Morning hike with the best view in town ⛰️'),
-(2,  'patricia.lopes',   'Brunch with the girls 🥞🍓'),
-(3,  'ricardo_dias',     'Throwback to last summer''s road trip 🚗☀️'),
-(4,  'sofia.moreira',    'New tattoo, who''s surprised? 🖤'),
-(5,  'andre.cardoso',    'Cooking pasta from scratch for the first time 🍝'),
-(6,  'mariana.teixeira', 'Yoga at sunrise, best way to start the day 🧘‍♀️'),
-(7,  'gustavo.pinto',    'Built my own mechanical keyboard ⌨️ #diy'),
-(8,  'leticia.campos',   'Beach day with no plans 🏖️'),
-(9,  'rodrigo_farias',   'Match day at the stadium 🏟️⚽'),
-(10, 'bianca.freitas',   'Rainy days and a good playlist 🌧️🎧'),
-(11, 'carlos.mendes',    'Camping under the stars tonight ⭐🏕️'),
-(12, 'eduardo.nunes',    'Fresh haircut, fresh start 💈'),
-(13, 'carolina.ramos',   'Painted this mural downtown 🎨 #streetart'),
-(14, 'matheus.duarte',   'Sunday football with the boys ⚽🔥'),
-(15, 'renata.azevedo',   'Homemade bread is therapy 🍞'),
-(16, 'sofia.moreira',    'Concert last night was unreal 🎤🎶'),
-(17, 'paula.vieira',     'Weekend getaway to the mountains 🏔️'),
-(18, 'samuel.batista',   'Learning to play the piano, day 30 🎹'),
-(19, 'debora.cunha',     'My little garden is growing 🌿🌸'),
-(20, 'viviane.castro',   'Coffee shop find of the month ☕📚');
+INSERT INTO public.APP_ADMIN
+    (admin_id, admin_canManagePlanets, admin_canManageDiscoveries)
+VALUES
+    ('carlosplanet',    TRUE,  TRUE),
+    ('patriciaplanet',  TRUE,  FALSE),
+    ('ricardoplanet',   FALSE, TRUE),
+    ('sofiaplanet',     TRUE,  TRUE),
+    ('marianaplanet',   FALSE, TRUE),
+    ('gustavoplanet',   TRUE,  FALSE),
+    ('leticiaplanet',   FALSE, TRUE),
+    ('rodrigoplanet',   TRUE,  TRUE),
+    ('eduardoplanet',   TRUE,  FALSE),
+    ('carolinaplanet',  FALSE, TRUE),
+    ('renataplanet',    TRUE,  TRUE),
+    ('henriqueplanet',  TRUE,  FALSE),
+    ('paulaplanet',     FALSE, TRUE),
+    ('deboraplanet',    TRUE,  TRUE),
+    ('leonardoplanet',  TRUE,  FALSE),
+    ('vivianeplanet',   FALSE, TRUE);
+
+
+-- ============================================
+-- DISCOVERY (20 rows)
+--
+-- discovery_id = manually assigned
+-- img_id       = automatically generated by SERIAL
+-- planet_id    = planet that published the discovery
+-- ============================================
+INSERT INTO public.DISCOVERY
+    (discovery_id, planet_id, caption)
+VALUES
+    (1,  'carlosplanet',
+        'Jupiter is the largest planet in our Solar System, with a diameter about 11 times that of Earth.'),
+
+    (2,  'patriciaplanet',
+        'A day on Venus lasts longer than its year: Venus rotates once every 243 Earth days but orbits the Sun in about 225 days.'),
+
+    (3,  'ricardoplanet',
+        'Saturn is less dense than water. If an enormous enough ocean existed, Saturn would theoretically float in it.'),
+
+    (4,  'sofiaplanet',
+        'Mars appears red because iron minerals in its surface have oxidized, creating the rusty color visible from Earth.'),
+
+    (5,  'andreplanet',
+        'Light from the Sun takes about 8 minutes and 20 seconds to travel the 150 million kilometers to Earth.'),
+
+    (6,  'marianaplanet',
+        'Earth is the only known planet where liquid water is stable on the surface in large quantities, making it especially suitable for life as we know it.'),
+
+    (7,  'gustavoplanet',
+        'Neutron stars are incredibly dense: a teaspoon of neutron-star material would have a mass of roughly a billion tons on Earth.'),
+
+    (8,  'leticiaplanet',
+        'The Moon is slowly moving away from Earth at about 3.8 centimeters per year because of tidal interactions between the two bodies.'),
+
+    (9,  'rodrigoplanet',
+        'A year on Mercury lasts only 88 Earth days, making it the fastest planet to complete an orbit around the Sun.'),
+
+    (10, 'biancaplanet',
+        'Uranus rotates on its side, with an axial tilt of about 98 degrees. Its unusual orientation may have resulted from an ancient collision.'),
+
+    (11, 'eduardoplanet',
+        'The Milky Way contains hundreds of billions of stars, yet the Solar System occupies only a tiny region of this enormous galaxy.'),
+
+    (12, 'carolinaplanet',
+        'Black holes have such strong gravity that, beyond the event horizon, even light cannot escape.'),
+
+    (13, 'matheusplanet',
+        'Mars has the largest volcano in the Solar System: Olympus Mons rises about 22 kilometers above the surrounding surface.'),
+
+    (14, 'renataplanet',
+        'The atmosphere of Earth is mostly nitrogen, making up roughly 78 percent of the air we breathe.'),
+
+    (15, 'henriqueplanet',
+        'A light-year is a measurement of distance, not time. It represents the distance light travels through space in one year.'),
+
+    (16, 'paulaplanet',
+        'The International Space Station travels around Earth at roughly 28,000 kilometers per hour, completing an orbit about every 90 minutes.'),
+
+    (17, 'samuelplanet',
+        'Stars are born inside enormous clouds of gas and dust called molecular clouds, where gravity causes material to collapse and form new stars.'),
+
+    (18, 'deboraplanet',
+        'Photosynthesis allows plants, algae, and some microorganisms to convert light energy into chemical energy while releasing oxygen as a byproduct.'),
+
+    (19, 'leonardoplanet',
+        'The observable universe contains an enormous number of galaxies, each potentially containing millions or billions of stars.'),
+
+    (20, 'vivianeplanet',
+        'Our Solar System formed about 4.6 billion years ago from a rotating cloud of gas and dust that collapsed under gravity.');

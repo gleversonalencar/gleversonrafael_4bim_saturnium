@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#101B35">
+    <title>Sign up | Saturnium</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../login/login.css">
+    <link rel="stylesheet" href="signup.css">
+    <script src="../api-config.js"></script>
+    <script src="signup.js" defer></script>
+    
+    <link
+        rel="shortcut icon"
+        href="../../references/saturnium-icon.png"
+        type="image/png"
+    >
+
+</head>
+<body>
+    <div class="space-background" aria-hidden="true"></div>
+
+    <main class="login-page">
+        <section class="login-panel signup-panel" aria-labelledby="signup-title">
+            <h1 id="signup-title">Join</h1>
+            <form id="signup-form">
+                <div class="form-fields">
+                    <div class="form-field">
+                        <label for="unique-planetname">Unique planet name</label>
+                        <input id="unique-planetname" name="unique_planetname" type="text" minlength="1" maxlength="64" pattern="[A-Za-z0-9_-]+" autocomplete="username" required>
+                    </div>
+                    <div class="form-field">
+                        <label for="planet-name">Name</label>
+                        <input id="planet-name" name="planet_name" type="text" maxlength="100" autocomplete="name" required>
+                    </div>
+                    <div class="form-field">
+                        <label for="planet-email">E-mail</label>
+                        <input id="planet-email" name="planet_email" type="email" autocomplete="email" required>
+                    </div>
+                    <div class="form-field">
+                        <label for="signup-password">Password</label>
+                        <input id="signup-password" name="password" type="password" minlength="8" maxlength="72" autocomplete="new-password" required>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button class="button button-primary" id="signup-submit" type="submit">Create account</button>
+                </div>
+                <p class="signup-login-link">Already have a planet? <a href="../login/login.html">Log in</a></p>
+                <p class="form-message" id="signup-message" aria-live="polite" role="status"></p>
+            </form>
+        </section>
+    </main>
+</body>
+</html>

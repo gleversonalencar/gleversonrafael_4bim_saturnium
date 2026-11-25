@@ -2,8 +2,7 @@ const { query } = require('../database');
 const path = require('path');
 
 exports.abrirCrudAdmin = (req, res) => {
-    const usuario = req.cookies ? req.cookies.usuarioLogado : null;
-    if (usuario) {
+    if (req.user && req.user.canManagePlanets) {
         res.sendFile(path.join(__dirname, '../../frontend/admin/admin.html'));
     } else {
         res.redirect('/login');
@@ -13,8 +12,8 @@ exports.abrirCrudAdmin = (req, res) => {
 exports.listarAdmins = async (req, res) => {
     try {
         const result = await query(
-            'SELECT adm.admin_id, acc.account_name, acc.account_email, adm.admin_canmanageusers, adm.admin_canmanageposts ' +
-            'FROM app_admin adm, account acc WHERE adm.admin_id = acc.unique_username ORDER BY adm.admin_id'
+            'SELECT adm.admin_id, acc.planet_name, acc.planet_email, adm.admin_canmanageplanets, adm.admin_canmanagediscoveries ' +
+            'FROM app_admin adm, planet acc WHERE adm.admin_id = acc.unique_planetname ORDER BY adm.admin_id'
         );
         res.json({ sucesso: true, admins: result.rows });
     } catch (error) {
@@ -25,18 +24,18 @@ exports.listarAdmins = async (req, res) => {
 
 exports.criarAdmin = async (req, res) => {
     try {
-        const { admin_id, admin_canManageUsers, admin_canManagePosts } = req.body;
+        const { admin_id, admin_canManagePlanets, admin_canManageDiscoveries } = req.body;
 
         if (!admin_id) {
             return res.status(400).json({
                 sucesso: false,
-                mensagem: 'O ID do administrador (username) é obrigatório'
+                mensagem: 'O ID do administrador (planetname) é obrigatório'
             });
         }
 
         const result = await query(
-            'INSERT INTO app_admin (admin_id, admin_canmanageusers, admin_canmanageposts) VALUES ($1, $2, $3) RETURNING *',
-            [admin_id, admin_canManageUsers || false, admin_canManagePosts || false]
+            'INSERT INTO app_admin (admin_id, admin_canmanageplanets, admin_canmanagediscoveries) VALUES ($1, $2, $3) RETURNING *',
+            [admin_id, admin_canManagePlanets || false, admin_canManageDiscoveries || false]
         );
 
         res.status(201).json({ sucesso: true, admin: result.rows[0] });
@@ -56,15 +55,15 @@ exports.criarAdmin = async (req, res) => {
 
 exports.obterAdmin = async (req, res) => {
     try {
-        const username = req.params.username;
+        const planetname = req.params.planetname;
 
-        if (!username) {
-            return res.status(400).json({ sucesso: false, mensagem: 'Username é obrigatório' });
+        if (!planetname) {
+            return res.status(400).json({ sucesso: false, mensagem: 'Planet name é obrigatório' });
         }
 
         const result = await query(
             'SELECT * FROM app_admin WHERE admin_id = $1',
-            [username]
+            [planetname]
         );
 
         if (result.rows.length === 0) {
@@ -80,12 +79,12 @@ exports.obterAdmin = async (req, res) => {
 
 exports.atualizarAdmin = async (req, res) => {
     try {
-        const username = req.params.username;
-        const { admin_canManageUsers, admin_canManagePosts } = req.body;
+        const planetname = req.params.planetname;
+        const { admin_canManagePlanets, admin_canManageDiscoveries } = req.body;
 
         const existingAdminResult = await query(
             'SELECT * FROM app_admin WHERE admin_id = $1',
-            [username]
+            [planetname]
         );
 
         if (existingAdminResult.rows.length === 0) {
@@ -95,13 +94,13 @@ exports.atualizarAdmin = async (req, res) => {
         const currentAdmin = existingAdminResult.rows[0];
 
         const updatedFields = {
-            admin_canmanageusers: admin_canManageUsers !== undefined ? admin_canManageUsers : currentAdmin.admin_canmanageusers,
-            admin_canmanageposts: admin_canManagePosts !== undefined ? admin_canManagePosts : currentAdmin.admin_canmanageposts
+            admin_canmanageplanets: admin_canManagePlanets !== undefined ? admin_canManagePlanets : currentAdmin.admin_canmanageplanets,
+            admin_canmanagediscoveries: admin_canManageDiscoveries !== undefined ? admin_canManageDiscoveries : currentAdmin.admin_canmanagediscoveries
         };
 
         const updateResult = await query(
-            'UPDATE app_admin SET admin_canmanageusers = $1, admin_canmanageposts = $2 WHERE admin_id = $3 RETURNING *',
-            [updatedFields.admin_canmanageusers, updatedFields.admin_canmanageposts, username]
+            'UPDATE app_admin SET admin_canmanageplanets = $1, admin_canmanagediscoveries = $2 WHERE admin_id = $3 RETURNING *',
+            [updatedFields.admin_canmanageplanets, updatedFields.admin_canmanagediscoveries, planetname]
         );
 
         res.json({ sucesso: true, admin: updateResult.rows[0] });
@@ -113,11 +112,11 @@ exports.atualizarAdmin = async (req, res) => {
 
 exports.deletarAdmin = async (req, res) => {
     try {
-        const username = req.params.username;
+        const planetname = req.params.planetname;
 
         const existingAdminResult = await query(
             'SELECT * FROM app_admin WHERE admin_id = $1',
-            [username]
+            [planetname]
         );
 
         if (existingAdminResult.rows.length === 0) {
@@ -126,7 +125,7 @@ exports.deletarAdmin = async (req, res) => {
 
         await query(
             'DELETE FROM app_admin WHERE admin_id = $1',
-            [username]
+            [planetname]
         );
 
         res.json({ sucesso: true, mensagem: 'Administrador excluído com sucesso' });

@@ -1,0 +1,17 @@
+Admin that can manage planets and discoveries
+email: adminBoth@gmail.com
+password: password
+
+
+Admin that can manage planets
+email: adminPlanets@gmail.com
+password: password
+
+
+Admin that can manage discoveries
+email: adminDiscoveries@gmail.com
+password: password
+
+User
+email: user@gmail.com
+password: password

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#101B35">
+    <title>Log in | Saturnium</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="login.css">
+    <script src="../api-config.js"></script>
+    <script src="login.js" defer></script>
+    <link
+        rel="shortcut icon"
+        href="../../references/saturnium-icon.png"
+        type="image/png"
+    >
+
+</head>
+<body>
+    <div class="space-background" aria-hidden="true"></div>
+
+    <main class="login-page">
+        <section class="login-panel" aria-labelledby="login-title">
+            <h1 id="login-title">Welcome</h1>
+
+            <form id="login-form">
+                <div class="form-fields">
+                    <div class="form-field">
+                        <label for="email">E-mail</label>
+                        <input
+                            id="email"
+                            name="email"
+                            type="email"
+                            autocomplete="email"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-field">
+                        <label for="password">Password</label>
+                        <input
+                            id="password"
+                            name="password"
+                            type="password"
+                            autocomplete="current-password"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button class="button button-outline" id="sign-up-button" type="button">
+                        Sign up
+                    </button>
+                    <button class="button button-primary" type="submit">
+                        Log in
+                    </button>
+                </div>
+
+                <p class="form-message" id="form-message" aria-live="polite" role="status"></p>
+            </form>
+        </section>
+    </main>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Universe</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet"
+    >
+
+    <link rel="stylesheet" href="universe.css">
+    <link rel="stylesheet" href="../menu/menu.css">
+    <link rel="stylesheet" href="../discovery-interactions.css">
+
+    <link
+        rel="shortcut icon"
+        href="../../references/icon-universe.png"
+        type="image/png"
+    >
+</head>
+
+<body>
+
+    <!-- Space background -->
+    <div class="space-background" aria-hidden="true"></div>
+
+    <main class="feed-container">
+        <div id="discoveriesFeed" class="discoveries-feed">
+            <!-- Dynamic discoveries rendered here -->
+        </div>
+    </main>
+
+    <script src="../api-config.js"></script>
+    <script src="../menu/menu.js"></script>
+    <script src="../discovery-interactions.js"></script>
+    <script src="universe.js"></script>
+
+</body>
+</html>

@@ -1,13 +1,14 @@
 {
-  "name": "candyshop-crud",
+  "name": "saturnium",
   "version": "1.0.0",
-  "description": "Sistema CRUD de Produtos e Unidades de Medida",
+  "description": "Saturnium social network",
   "main": "backend/server.js",
   "scripts": {
     "start": "node backend/server.js",
     "dev": "nodemon backend/server.js"
   },
   "dependencies": {
+    "bcrypt": "^6.0.0",
     "cors": "^2.8.6",
     "dotenv": "^16.6.1",
     "express": "^4.22.3",

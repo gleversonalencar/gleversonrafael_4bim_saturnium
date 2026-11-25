@@ -157,6 +157,7 @@ body {
 
 .join-button {
     margin-top: 20px;
+    display: block;
 
     width: 170px;
     padding: 17px 25px;
@@ -172,7 +173,8 @@ body {
     font-size: 23px;
     text-align: center;
 
-    cursor: default;
+    cursor: pointer;
+    text-decoration: none;
     transition: 0.3s ease;
 
     z-index: 2;

@@ -20,9 +20,9 @@
         <li class="nav-item">
 
             <a
-                href="../home/home.html"
+                href="../universe/universe.html"
                 class="nav-link"
-                id="nav-home"
+                id="nav-universe"
             >
 
                 <div class="nav-icon-container">
@@ -41,11 +41,19 @@
         </li>
 
         <li class="nav-item">
+            <button type="button" class="nav-link share-nav-button" id="share-discovery-button" aria-haspopup="dialog" aria-controls="share-discovery-modal">
+                <span class="nav-icon-container">
+                    <span class="nav-icon-img icon-share" aria-hidden="true"></span></span>
+                <span class="nav-text">Share</span>
+            </button>
+        </li>
+
+        <li class="nav-item">
 
             <a
-                href="../post/post.html"
+                href="../discovery/discovery.html"
                 class="nav-link"
-                id="nav-posts"
+                id="nav-discoveries"
             >
 
                 <div class="nav-icon-container">
@@ -66,9 +74,9 @@
         <li class="nav-item">
 
             <a
-                href="../account/account.html"
+                href="../planet/planet.html"
                 class="nav-link"
-                id="nav-accounts"
+                id="nav-planets"
             >
 
                 <div class="nav-icon-container">
@@ -88,4 +96,64 @@
 
     </ul>
 
+    <section class="account-control" aria-label="Signed-in account">
+        <div class="account-summary">
+            <a class="account-profile-link" id="account-profile-link" href="../profile/profile.html" aria-label="View profile">
+            <div class="account-avatar" id="account-avatar" aria-hidden="true"></div>
+            <div class="account-copy">
+                <span class="account-name" id="account-name"></span>
+                <span class="account-planetname" id="account-planetname"></span>
+                <span class="account-role" id="account-role"></span>
+            </div>
+            </a>
+            <a class="settings-button" id="settings-button" href="../settings/settings.html" aria-label="Settings" title="Settings">
+                <span aria-hidden="true">⚙</span>
+            </a>
+        </div>
+    </section>
+
 </nav>
+
+<div class="share-modal-backdrop" id="share-discovery-modal" aria-hidden="true">
+    <section class="share-dialog" role="dialog" aria-modal="true" aria-labelledby="share-dialog-title">
+        <header class="share-dialog-header">
+            <button class="share-close-button" id="share-close-button" type="button" aria-label="Close">×</button>
+            <h2 id="share-dialog-title">Create a discovery</h2>
+            <span class="share-header-spacer" aria-hidden="true"></span>
+        </header>
+
+        <section class="share-step share-select-step" id="share-select-step">
+            <div class="share-dropzone" id="share-dropzone" role="group" tabindex="0" aria-label="Choose or drop a photo">
+                <div class="share-drop-mark" aria-hidden="true"><span></span></div>
+                <p>Drag photos here</p>
+                <button class="share-select-button" id="share-select-button" type="button">Select from computer</button>
+                <input id="share-image-input" type="file" accept="image/*" hidden>
+            </div>
+            <p class="share-modal-message" id="share-select-message" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="share-step share-caption-step" id="share-caption-step" hidden>
+            <div class="share-preview-wrap"><img id="share-image-preview" alt="Selected discovery preview"></div>
+            <div class="share-caption-panel">
+                <div class="share-author-row">
+                    <div class="share-author-avatar" id="share-author-avatar" aria-hidden="true"></div>
+                    <span class="share-author-name" id="share-author-name"></span>
+                </div>
+                <label class="visually-hidden" for="share-caption-input">Add a caption</label>
+                <textarea id="share-caption-input" maxlength="2200" wrap="soft" placeholder="Add a caption..."></textarea>
+                <div class="share-caption-footer"><span id="share-caption-count">0/2,200</span></div>
+                <p class="share-modal-message" id="share-caption-message" role="status" aria-live="polite"></p>
+                <div class="share-action-row">
+                    <button class="share-cancel-button" id="share-cancel-button" type="button">Cancel</button>
+                    <button class="share-submit-button" id="share-submit-button" type="button">Share</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="share-step share-done-step" id="share-done-step" hidden>
+            <div class="share-success-mark" aria-hidden="true">✓</div>
+            <p>Your discovery has been shared.</p>
+            <button class="share-submit-button" id="share-done-button" type="button">Done</button>
+        </section>
+    </section>
+</div>
