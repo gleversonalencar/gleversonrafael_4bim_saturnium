@@ -28,7 +28,9 @@ async function getCurrentUser(req) {
                 `SELECT p.unique_planetname, p.planet_name, p.planet_email, p.user_icon,
                         (a.admin_id IS NOT NULL) AS is_admin,
                         COALESCE(a.admin_canmanageplanets, FALSE) AS can_manage_planets,
-                        COALESCE(a.admin_canmanagediscoveries, FALSE) AS can_manage_discoveries
+                        COALESCE(a.admin_canmanagediscoveries, FALSE) AS can_manage_discoveries,
+                        COALESCE(a.admin_canmanageprojects, FALSE) AS can_manage_projects,
+                        COALESCE(a.admin_canmanagegalaxies, FALSE) AS can_manage_galaxies
                  FROM app_session s
                  JOIN planet p ON p.unique_planetname = s.planet_id
                  LEFT JOIN app_admin a ON a.admin_id = p.unique_planetname
@@ -45,7 +47,9 @@ async function getCurrentUser(req) {
                 user_icon: row.user_icon,
                 role: row.is_admin ? 'admin' : 'user',
                 canManagePlanets: row.can_manage_planets,
-                canManageDiscoveries: row.can_manage_discoveries
+                canManageDiscoveries: row.can_manage_discoveries,
+                canManageProjects: row.can_manage_projects,
+                canManageGalaxies: row.can_manage_galaxies
             };
         })();
     }

@@ -12,7 +12,7 @@ exports.abrirCrudAdmin = (req, res) => {
 exports.listarAdmins = async (req, res) => {
     try {
         const result = await query(
-            'SELECT adm.admin_id, acc.planet_name, acc.planet_email, adm.admin_canmanageplanets, adm.admin_canmanagediscoveries ' +
+            'SELECT adm.admin_id, acc.planet_name, acc.planet_email, adm.admin_canmanageplanets, adm.admin_canmanagediscoveries, adm.admin_canmanageprojects, adm.admin_canmanagegalaxies ' +
             'FROM app_admin adm, planet acc WHERE adm.admin_id = acc.unique_planetname ORDER BY adm.admin_id'
         );
         res.json({ sucesso: true, admins: result.rows });
@@ -24,7 +24,7 @@ exports.listarAdmins = async (req, res) => {
 
 exports.criarAdmin = async (req, res) => {
     try {
-        const { admin_id, admin_canManagePlanets, admin_canManageDiscoveries } = req.body;
+        const { admin_id, admin_canManagePlanets, admin_canManageDiscoveries, admin_canManageProjects, admin_canManageGalaxies } = req.body;
 
         if (!admin_id) {
             return res.status(400).json({
@@ -34,8 +34,8 @@ exports.criarAdmin = async (req, res) => {
         }
 
         const result = await query(
-            'INSERT INTO app_admin (admin_id, admin_canmanageplanets, admin_canmanagediscoveries) VALUES ($1, $2, $3) RETURNING *',
-            [admin_id, admin_canManagePlanets || false, admin_canManageDiscoveries || false]
+            'INSERT INTO app_admin (admin_id, admin_canmanageplanets, admin_canmanagediscoveries, admin_canmanageprojects, admin_canmanagegalaxies) VALUES ($1, $2, $3, $4, $5) RETURNING *',
+            [admin_id, admin_canManagePlanets || false, admin_canManageDiscoveries || false, admin_canManageProjects || false, admin_canManageGalaxies || false]
         );
 
         res.status(201).json({ sucesso: true, admin: result.rows[0] });
@@ -80,7 +80,10 @@ exports.obterAdmin = async (req, res) => {
 exports.atualizarAdmin = async (req, res) => {
     try {
         const planetname = req.params.planetname;
-        const { admin_canManagePlanets, admin_canManageDiscoveries } = req.body;
+        if (planetname === req.user.unique_planetname) {
+            return res.status(403).json({ sucesso: false, mensagem: 'You cannot edit your own administrator privileges.' });
+        }
+        const { admin_canManagePlanets, admin_canManageDiscoveries, admin_canManageProjects, admin_canManageGalaxies } = req.body;
 
         const existingAdminResult = await query(
             'SELECT * FROM app_admin WHERE admin_id = $1',
@@ -95,12 +98,14 @@ exports.atualizarAdmin = async (req, res) => {
 
         const updatedFields = {
             admin_canmanageplanets: admin_canManagePlanets !== undefined ? admin_canManagePlanets : currentAdmin.admin_canmanageplanets,
-            admin_canmanagediscoveries: admin_canManageDiscoveries !== undefined ? admin_canManageDiscoveries : currentAdmin.admin_canmanagediscoveries
+            admin_canmanagediscoveries: admin_canManageDiscoveries !== undefined ? admin_canManageDiscoveries : currentAdmin.admin_canmanagediscoveries,
+            admin_canmanageprojects: admin_canManageProjects !== undefined ? admin_canManageProjects : currentAdmin.admin_canmanageprojects,
+            admin_canmanagegalaxies: admin_canManageGalaxies !== undefined ? admin_canManageGalaxies : currentAdmin.admin_canmanagegalaxies
         };
 
         const updateResult = await query(
-            'UPDATE app_admin SET admin_canmanageplanets = $1, admin_canmanagediscoveries = $2 WHERE admin_id = $3 RETURNING *',
-            [updatedFields.admin_canmanageplanets, updatedFields.admin_canmanagediscoveries, planetname]
+            'UPDATE app_admin SET admin_canmanageplanets = $1, admin_canmanagediscoveries = $2, admin_canmanageprojects = $3, admin_canmanagegalaxies = $4 WHERE admin_id = $5 RETURNING *',
+            [updatedFields.admin_canmanageplanets, updatedFields.admin_canmanagediscoveries, updatedFields.admin_canmanageprojects, updatedFields.admin_canmanagegalaxies, planetname]
         );
 
         res.json({ sucesso: true, admin: updateResult.rows[0] });
@@ -113,6 +118,9 @@ exports.atualizarAdmin = async (req, res) => {
 exports.deletarAdmin = async (req, res) => {
     try {
         const planetname = req.params.planetname;
+        if (planetname === req.user.unique_planetname) {
+            return res.status(403).json({ sucesso: false, mensagem: 'You cannot edit your own administrator privileges.' });
+        }
 
         const existingAdminResult = await query(
             'SELECT * FROM app_admin WHERE admin_id = $1',

@@ -3,7 +3,8 @@ html, body { min-height: 100%; margin: 0; }
 body { font-family: Roboto, sans-serif; color: #fff; background: #0a1428; }
 .space-background { position: fixed; inset: 0; background: url("../../references/universe-background.png") center/cover no-repeat; z-index: -1; pointer-events: none; }
 .profile-page {
-    --profile-sidebar-width: 238px;
+    --profile-sidebar-width: var(--sidebar-width, 238px);
+    transition: width .32s cubic-bezier(.2,.75,.25,1), margin-left .32s cubic-bezier(.2,.75,.25,1);
     width: min(960px, calc(100vw - var(--profile-sidebar-width) - 40px));
     margin-left: calc(var(--profile-sidebar-width) + (100vw - var(--profile-sidebar-width) - min(960px, 100vw - var(--profile-sidebar-width) - 40px)) / 2);
     margin-right: 0;
@@ -20,6 +21,8 @@ body { font-family: Roboto, sans-serif; color: #fff; background: #0a1428; }
 .profile-tile img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .profile-tile .discovery-settings-trigger { position: absolute; top: 10px; right: 10px; width: 38px; height: 38px; margin: 0; border-radius: 50%; background: rgba(5,10,20,.7); }
 .profile-empty { grid-column: 1 / -1; padding: 48px 12px; border-radius: 14px; color: #c9cfe8; background: rgba(10,20,40,.72); text-align: center; }
+.profile-stats{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:10px 0;color:#c9cfe8;font-size:14px}.profile-stats button{padding:0;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer}.profile-stats strong{color:#fff}.profile-actions{display:flex;gap:10px;margin-top:14px}.profile-actions button{min-height:38px;padding:0 20px;border:0;border-radius:10px;background:#6754e8;color:#fff;font:600 13px Roboto,sans-serif;cursor:pointer}.profile-actions button[aria-pressed=true]{background:#252d44}.profile-actions img{width:19px;height:19px;vertical-align:middle;object-fit:contain}.profile-actions [hidden]{display:none!important}.profile-tile .discovery-action-row{position:absolute;inset:auto 0 0;padding:12px;background:linear-gradient(transparent,rgba(3,8,20,.88));opacity:0;transition:opacity .18s}.profile-tile:hover .discovery-action-row,.profile-tile:focus-within .discovery-action-row{opacity:1}.profile-tile .discovery-associations{display:none}.profile-tile .discovery-action-row button{color:#fff}
+@media(max-width:700px){.profile-tile .discovery-action-row{opacity:1;padding:6px;gap:8px;font-size:11px}.profile-tile .discovery-action-row img{width:18px;height:18px}}
 @media (max-height: 820px) and (min-width: 701px) {
     .profile-page { padding-top: 26px; }
     .profile-header { padding-top: 8px; padding-bottom: 22px; }
@@ -27,7 +30,7 @@ body { font-family: Roboto, sans-serif; color: #fff; background: #0a1428; }
     .profile-grid { gap: 10px; }
     .profile-discoveries h2 { margin: 14px 0; }
 }
-@media (max-width: 900px) and (min-width: 701px) { .profile-page { --profile-sidebar-width: 214px; } }
+@media (max-width: 900px) and (min-width: 701px) { .profile-page { --profile-sidebar-width: var(--sidebar-width, 214px); } }
 @media (max-width: 700px) {
     .profile-page { width: calc(100% - 24px); margin: 0 auto; padding-top: 24px; }
     .profile-header { gap: 20px; padding: 14px 8px 30px; }
@@ -36,3 +39,5 @@ body { font-family: Roboto, sans-serif; color: #fff; background: #0a1428; }
     .profile-grid { gap: 6px; }
     .profile-tile { border-radius: 6px; }
 }
+.profile-section-toolbar{display:flex;justify-content:center;align-items:center;gap:14px;margin:22px 0}.profile-discoveries .profile-section-toolbar h2{margin:0}.profile-content-steps{display:flex;align-items:center;justify-content:center;gap:8px}.profile-content-steps button{display:grid;place-items:center;width:36px;height:36px;flex:0 0 36px;padding:0;border:1px solid rgba(255,255,255,.78);border-radius:6px;background:transparent;cursor:pointer;transition:border-color .16s ease,transform .16s ease}.profile-content-steps button:hover{transform:translateY(-1px)}.profile-content-steps button[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 1px #ffffff45}.profile-content-steps img{display:block;width:19px;height:19px;object-fit:contain}.profile-related-tile .profile-tile-label{position:absolute;inset:auto 0 0;padding:22px 8px 8px;background:linear-gradient(transparent,rgba(3,8,20,.92));color:#fff;font-size:12px;line-height:1.35;text-align:center;overflow-wrap:anywhere;opacity:0;transition:opacity .16s ease}.profile-related-tile:hover .profile-tile-label,.profile-related-tile:focus-visible .profile-tile-label{opacity:1}
+@media(max-width:520px){.profile-section-toolbar{gap:10px;flex-wrap:wrap}.profile-content-steps button{width:34px;height:34px;flex-basis:34px}}

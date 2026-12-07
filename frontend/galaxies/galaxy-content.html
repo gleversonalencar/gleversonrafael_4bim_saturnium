@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Galaxy content · Saturnium</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../universe/universe.css"><link rel="stylesheet" href="../menu/menu.css"><link rel="stylesheet" href="../discovery-interactions.css"><link rel="stylesheet" href="../project-picker.css"><link rel="stylesheet" href="../galaxy-picker.css"><link rel="stylesheet" href="galaxies.css"><link rel="stylesheet" href="galaxy-content.css">
+</head>
+<body class="galaxy-content-body">
+  <div class="galaxy-content-background" aria-hidden="true"></div>
+  <main class="galaxy-content-main">
+    <a class="text-link" id="galaxy-content-back" href="browse.html">← Galaxy</a>
+    <header class="galaxy-content-heading"><p class="eyebrow" id="galaxy-content-eyebrow">Galaxy</p><h1 id="galaxy-content-title">Loading…</h1></header>
+    <section id="galaxy-discoveries" class="galaxy-discoveries discoveries-feed" aria-live="polite" hidden></section>
+    <section id="galaxy-projects" class="galaxy-projects" aria-live="polite" hidden></section>
+    <p id="galaxy-content-message" class="feed-message" role="status" hidden></p>
+  </main>
+  <script src="../api-config.js"></script><script src="../menu/menu.js"></script><script src="../project-picker.js"></script><script src="../galaxy-picker.js"></script><script src="../discovery-interactions.js"></script><script src="galaxy-content.js"></script>
+</body>
+</html>

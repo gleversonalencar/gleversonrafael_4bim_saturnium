@@ -1,0 +1,35 @@
+
+-- 002-linkin
+-- -- backend
+-- -- -- controllers
+-- -- -- -- cargoController.js
+-- -- -- -- clienteController.js
+-- -- -- -- funcionarioController.js
+-- -- -- -- pessoaController.js
+-- -- -- routes
+-- -- -- -- cargoRoutes.js
+-- -- -- -- clienteRoutes.js
+-- -- -- -- funcionarioRoutes.js
+-- -- -- -- pessoaRoutes.js
+-- -- -- env
+-- -- -- database.js
+-- -- -- server.js
+-- -- documentacao
+-- -- frontend
+-- -- -- account
+-- -- -- -- account.css
+-- -- -- -- account.html
+-- -- -- -- account.js
+-- -- -- cargo
+-- -- -- home
+-- -- -- menu
+-- -- -- painel_admin
+-- -- -- imagens
+-- -- sql-files
+-- -- .gitignore
+-- -- criarEstrutura.sh
+-- -- index.html
+-- -- inicializar-em-linux.txt
+-- -- package-lock.json
+-- -- package.json
+-- -- README.md

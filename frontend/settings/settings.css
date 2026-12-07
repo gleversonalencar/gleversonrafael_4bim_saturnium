@@ -39,6 +39,9 @@ body::after {
 }
 body.has-sidebar { padding-left: 0 !important; }
 .settings-page { width: min(820px, calc(100% - 40px)); margin: 0 auto; padding: 48px 0 64px; }
+@media (min-width: 701px) {
+    .settings-page { width:min(820px,calc(100% - var(--sidebar-width,238px) - 64px)); margin-left:calc(var(--sidebar-width,238px) + (100% - var(--sidebar-width,238px) - min(820px,calc(100% - var(--sidebar-width,238px) - 64px)))/2); margin-right:24px; transition:width .32s cubic-bezier(.2,.75,.25,1),margin-left .32s cubic-bezier(.2,.75,.25,1); }
+}
 .settings-heading { margin: 0 0 24px; }
 .settings-eyebrow { margin: 0 0 7px; color: #B7A2E8; font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
 .settings-heading h1 { margin: 0; color: #FFFFFF; font-size: clamp(30px, 4vw, 40px); font-weight: 500; letter-spacing: -.02em; }

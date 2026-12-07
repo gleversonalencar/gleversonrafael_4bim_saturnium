@@ -19,6 +19,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const divAviso = document.getElementById("divAviso");
     const txtAviso = document.getElementById("txtAviso");
     const outputSaida = document.getElementById("outputSaida");
+    let projectPicker;
 
     const API_DISCOVERIES_URL = "/discoveries";
     const API_PLANETS_SEARCH_URL = "/discoveries/planets/search";
@@ -29,6 +30,7 @@ document.addEventListener("DOMContentLoaded", () => {
     init();
 
     async function init() {
+        projectPicker = await window.bindProjectPicker(document.getElementById('discovery-project-picker'));
         await loadDiscoveriesList();
         resetToInitialState();
         bindEvents();
@@ -76,6 +78,7 @@ document.addEventListener("DOMContentLoaded", () => {
         inputCaption.disabled = disabled;
         inputImagem.disabled = disabled;
         if (inputImgId) inputImgId.disabled = true; // img_id is read-only / auto-generated
+        projectPicker?.setDisabled(disabled);
     }
 
     function resetToInitialState() {
@@ -94,6 +97,7 @@ document.addEventListener("DOMContentLoaded", () => {
         inputCaption.value = "";
         inputImagem.value = "";
         imgDiscovery.src = DEFAULT_IMAGE_URL;
+        projectPicker?.clear();
 
         setInputsDisabled(true);
 
@@ -220,6 +224,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (!response.ok) throw new Error("Server error");
 
             const discovery = await response.json();
+            projectPicker.setSelectedIds(discovery.project_ids || []);
 
             if (inputImgId) inputImgId.value = discovery.img_id;
 
@@ -252,6 +257,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function handlePrepareInsert() {
         currentOperation = "insert";
+        projectPicker.setDisabled(false);
         btInserir.style.display = "none";
         btSalvar.style.display = "inline-flex";
         setBannerMessage("Select a planet, fill the caption, choose an image, and click Save.");
@@ -260,6 +266,7 @@ document.addEventListener("DOMContentLoaded", () => {
     function handlePrepareUpdate() {
         currentOperation = "update";
         setInputsDisabled(false);
+        projectPicker.setDisabled(false);
 
         btAlterar.style.display = "none";
         btExcluir.style.display = "none";
@@ -288,6 +295,7 @@ document.addEventListener("DOMContentLoaded", () => {
         formData.append("discovery_id", discovery_id);
         formData.append("planetname", planetname);
         formData.append("caption", caption);
+        formData.append("project_ids", projectPicker.getSelectedIds().join(','));
 
         if (inputImagem.files[0]) {
             formData.append("image", inputImagem.files[0]);

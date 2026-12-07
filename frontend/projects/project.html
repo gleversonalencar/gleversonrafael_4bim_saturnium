@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Project · Saturnium</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../menu/menu.css"><link rel="stylesheet" href="../discovery-interactions.css"><link rel="stylesheet" href="../galaxy-picker.css"><link rel="stylesheet" href="projects.css">
+</head>
+<body data-page="detail">
+  <div class="space-background" aria-hidden="true"></div>
+  <main class="project-detail-shell" id="project-detail"><p class="page-message">Loading project…</p></main>
+  <dialog class="project-editor" id="project-editor">
+    <form id="project-form" enctype="multipart/form-data">
+      <div class="editor-top"><div><p class="eyebrow">Project workspace</p><h2 id="editor-title">Manage project</h2></div><button class="icon-button" type="button" data-close-editor aria-label="Close">×</button></div>
+      <label class="field-label">Project name<input name="title" maxlength="120" required></label>
+      <label class="field-label">About this project<textarea name="description" maxlength="5000" rows="4"></textarea></label>
+      <label class="field-label">Galaxies<p class="project-association-help">Add this project to galaxies you belong to. You may choose a system for each one.</p><div class="galaxy-picker" id="project-galaxy-picker"></div></label>
+      <div class="upload-row">
+        <div class="project-image-dropzone" data-project-image-dropzone role="button" tabindex="0" aria-label="Choose or drop a project icon"><span class="project-image-placeholder">🚀</span><img class="project-upload-preview" id="project-icon-preview" alt="Project icon preview" hidden><strong>Project icon</strong><small>Drop an image or click to select</small><input name="icon" type="file" accept="image/*" hidden></div>
+        <div class="project-image-dropzone cover-dropzone" data-project-image-dropzone role="button" tabindex="0" aria-label="Choose or drop a cover image"><span class="project-image-placeholder">✦</span><img class="project-upload-preview" id="project-cover-preview" alt="Project cover preview" hidden><strong>Cover image</strong><small>Drop an image or click to select</small><input name="cover" type="file" accept="image/*" hidden></div>
+      </div>
+      <p class="form-message" id="editor-message" role="status"></p><div class="editor-actions"><button type="button" class="delete-project-button" id="delete-project" hidden>Delete project</button><button type="button" class="quiet-button" data-close-editor>Cancel</button><button class="primary-link" type="submit">Save changes</button></div>
+    </form>
+  </dialog>
+  <dialog class="project-delete-confirmation" id="project-delete-confirmation"><form method="dialog"><button class="icon-button" type="submit" aria-label="Close">×</button><p class="eyebrow">Delete project</p><h2>Are you sure?</h2><p>This permanently deletes the project, its team, and its links to discoveries.</p><label>Type <strong id="delete-project-name"></strong> to confirm<input id="delete-project-input" autocomplete="off"></label><p class="form-message" id="delete-project-message" role="status"></p><div class="editor-actions"><button class="quiet-button" type="submit">Cancel</button><button class="delete-project-button" id="confirm-project-delete" type="button" disabled>Delete project</button></div></form></dialog>
+  <script src="../api-config.js"></script><script src="../galaxy-picker.js"></script><script src="../menu/menu.js"></script><script src="../discovery-interactions.js"></script><script src="projects.js"></script>
+</body>
+</html>

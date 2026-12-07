@@ -15,7 +15,7 @@
 
     </div>
 
-    <ul class="nav-list">
+    <ul class="nav-list menu-pages-list">
 
         <li class="nav-item">
 
@@ -40,60 +40,70 @@
 
         </li>
 
+        <li class="nav-item"><a href="../travel/travel.html" class="nav-link" id="nav-travel"><span class="nav-icon-container"><span class="nav-icon-img icon-travel"></span></span><span class="nav-text">Travel</span></a></li>
+        <li class="nav-item" id="nav-all-galaxies-item"><a href="../galaxies/browse.html" class="nav-link" id="nav-all-galaxies"><span class="nav-icon-container"><span class="nav-icon-img icon-all-galaxies"></span></span><span class="nav-text">All galaxies</span></a></li>
+
         <li class="nav-item">
-            <button type="button" class="nav-link share-nav-button" id="share-discovery-button" aria-haspopup="dialog" aria-controls="share-discovery-modal">
-                <span class="nav-icon-container">
-                    <span class="nav-icon-img icon-share" aria-hidden="true"></span></span>
-                <span class="nav-text">Share</span>
+            <a href="../projects/projects.html" class="nav-link" id="nav-projects">
+                <div class="nav-icon-container"><div class="nav-icon-img icon-projects" aria-hidden="true"></div></div>
+                <span class="nav-text">All projects</span>
+            </a>
+        </li>
+
+        <li class="nav-item" id="nav-my-projects-item" hidden>
+            <a href="../projects/my-projects.html" class="nav-link" id="nav-my-projects">
+                <div class="nav-icon-container"><div class="nav-icon-img icon-my-projects" aria-hidden="true"></div></div>
+                <span class="nav-text">My projects</span>
+            </a>
+        </li>
+        <li class="nav-item" id="nav-my-galaxies-item">
+            <a href="../galaxies/my-galaxies.html" class="nav-link" id="nav-my-galaxies"><div class="nav-icon-container"><div class="nav-icon-img icon-my-galaxies" aria-hidden="true"></div></div><span class="nav-text">My galaxies</span></a>
+        </li>
+        <li class="nav-item"><a href="../social/social.html" class="nav-link" id="nav-communications"><span class="nav-icon-container"><span class="nav-icon-img icon-communications"></span></span><span class="nav-text">Communications</span></a></li>
+
+        <li class="nav-item admin-menu-item" id="admin-menu-item" hidden>
+            <div class="admin-menu-row">
+                <a href="../admin/panel.html" class="nav-link admin-menu-link" id="nav-admin">
+                    <span class="nav-icon-container"><span class="nav-icon-img icon-admin" aria-hidden="true"></span></span>
+                    <span class="nav-text">Admin</span>
+                </a>
+                <button class="admin-menu-toggle" id="admin-menu-toggle" type="button" aria-label="Show admin pages" aria-expanded="false" aria-controls="admin-submenu" title="Show admin pages"><span aria-hidden="true">⌄</span></button>
+            </div>
+            <ul class="admin-subnav" id="admin-submenu" aria-label="Admin pages" aria-hidden="true" inert>
+                <li class="nav-item" id="nav-manage-projects-item" hidden>
+                    <a href="../projects/admin.html" class="nav-link" id="nav-manage-projects" title="Projects">
+                        <span class="nav-icon-container"><span class="nav-icon-img icon-manage-projects" aria-hidden="true"></span></span><span class="nav-text">Projects</span>
+                    </a>
+                </li>
+                <li class="nav-item" id="nav-manage-galaxies-item" hidden>
+                    <a href="../galaxies/admin.html" class="nav-link" id="nav-manage-galaxies" title="Galaxies">
+                        <span class="nav-icon-container"><span class="nav-icon-img icon-manage-galaxies" aria-hidden="true"></span></span><span class="nav-text">Galaxies</span>
+                    </a>
+                </li>
+                <li class="nav-item" id="nav-discoveries-item" hidden>
+                    <a href="../discovery/discovery.html" class="nav-link" id="nav-discoveries" title="Discoveries">
+                        <span class="nav-icon-container"><span class="nav-icon-img icon-discoveries" aria-hidden="true"></span></span><span class="nav-text">Discoveries</span>
+                    </a>
+                </li>
+                <li class="nav-item" id="nav-planets-item" hidden>
+                    <a href="../planet/planet.html" class="nav-link" id="nav-planets" title="Planets">
+                        <span class="nav-icon-container"><span class="nav-icon-img icon-planets" aria-hidden="true"></span></span><span class="nav-text">Planets</span>
+                    </a>
+                </li>
+            </ul>
+        </li>
+
+    </ul>
+
+    <ul class="nav-list nav-share-list" aria-label="Create"><li class="nav-item"><button type="button" class="nav-link share-nav-button" id="share-discovery-button" aria-haspopup="dialog" aria-controls="share-discovery-modal"><span class="nav-icon-container"><span class="nav-icon-img icon-share"></span></span><span class="nav-text">Share</span></button></li><li class="nav-item"><button type="button" class="nav-link notifications-menu-trigger" id="notifications-menu-trigger" aria-expanded="false"><span class="nav-icon-container"><span class="nav-icon-img icon-notifications"></span></span><span class="nav-text">Notifications <span id="menu-unread-count"></span></span></button></li></ul>
+
+    <ul class="nav-list nav-options-list" aria-label="Menu options">
+        <li class="nav-item">
+            <button class="nav-link menu-size-toggle" id="sidebar-toggle" type="button" aria-label="Minimize menu" aria-expanded="true" title="Minimize">
+                <span class="nav-icon-container"><span class="nav-toggle-glyph" aria-hidden="true">‹</span></span>
+                <span class="nav-text" id="sidebar-toggle-text">Minimize</span>
             </button>
         </li>
-
-        <li class="nav-item">
-
-            <a
-                href="../discovery/discovery.html"
-                class="nav-link"
-                id="nav-discoveries"
-            >
-
-                <div class="nav-icon-container">
-                    <div
-                        class="nav-icon-img icon-discoveries"
-                        aria-hidden="true"
-                    ></div>
-                </div>
-
-                <span class="nav-text">
-                    Discoveries
-                </span>
-
-            </a>
-
-        </li>
-
-        <li class="nav-item">
-
-            <a
-                href="../planet/planet.html"
-                class="nav-link"
-                id="nav-planets"
-            >
-
-                <div class="nav-icon-container">
-                    <div
-                        class="nav-icon-img icon-planets"
-                        aria-hidden="true"
-                    ></div>
-                </div>
-
-                <span class="nav-text">
-                    Planets
-                </span>
-
-            </a>
-
-        </li>
-
     </ul>
 
     <section class="account-control" aria-label="Signed-in account">
@@ -113,6 +123,12 @@
     </section>
 
 </nav>
+
+<aside class="notifications-extension" id="notifications-extension" aria-hidden="true" aria-label="Notifications">
+    <header><div><p>Saturnium</p><h2>Notifications</h2></div><button type="button" id="notifications-extension-close" aria-label="Close notifications">×</button></header>
+    <nav class="notification-filters" aria-label="Notification filters"><button type="button" data-notification-filter="all" aria-pressed="true">All</button><button type="button" data-notification-filter="people">People you follow</button></nav>
+    <div class="notifications-extension-list" id="notifications-extension-list" aria-live="polite"></div>
+</aside>
 
 <div class="share-modal-backdrop" id="share-discovery-modal" aria-hidden="true">
     <section class="share-dialog" role="dialog" aria-modal="true" aria-labelledby="share-dialog-title">
@@ -141,6 +157,13 @@
                 </div>
                 <label class="visually-hidden" for="share-caption-input">Add a caption</label>
                 <textarea id="share-caption-input" maxlength="2200" wrap="soft" placeholder="Add a caption..."></textarea>
+                <label class="share-project-field">Projects
+                    <div class="project-picker" id="share-project-picker"></div>
+                </label>
+                <label class="share-project-field">Galaxies
+                    <p class="project-association-help">Choose a galaxy you belong to, and optionally one of its systems.</p>
+                    <div class="galaxy-picker" id="share-galaxy-picker"></div>
+                </label>
                 <div class="share-caption-footer"><span id="share-caption-count">0/2,200</span></div>
                 <p class="share-modal-message" id="share-caption-message" role="status" aria-live="polite"></p>
                 <div class="share-action-row">

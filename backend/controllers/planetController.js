@@ -120,6 +120,9 @@ exports.uploadPlanetIcon = async (req, res) => {
     let tempPath;
     try {
         const planetname = req.params.planetname;
+        if (planetname === req.user.unique_planetname) {
+            return res.status(403).json({ sucesso: false, mensagem: 'You cannot edit your own account here.' });
+        }
         if (!/^[A-Za-z0-9_-]{1,64}$/.test(planetname)) {
             return res.status(400).json({ sucesso: false, mensagem: 'Unique planet name cannot be used as a safe icon filename.' });
         }
@@ -171,6 +174,9 @@ exports.uploadPlanetIcon = async (req, res) => {
 exports.atualizarPlanet = async (req, res) => {
     try {
         const planetname = req.params.planetname;
+        if (planetname === req.user.unique_planetname) {
+            return res.status(403).json({ sucesso: false, mensagem: 'You cannot edit your own account here.' });
+        }
         const { planet_name, planet_email, password } = req.body;
 
         if (planet_email) {
@@ -243,6 +249,9 @@ exports.deletarPlanet = async (req, res) => {
     let removedIcon = null;
     try {
         const planetname = req.params.planetname;
+        if (planetname === req.user.unique_planetname) {
+            return res.status(403).json({ sucesso: false, mensagem: 'You cannot delete your own account here.' });
+        }
 
         await client.query('BEGIN');
         const existingPlanetResult = await client.query(
@@ -257,6 +266,12 @@ exports.deletarPlanet = async (req, res) => {
 
         removedIcon = existingPlanetResult.rows[0].user_icon;
         await client.query('DELETE FROM app_admin WHERE admin_id = $1', [planetname]);
+        await client.query('DELETE FROM public.discovery WHERE planet_id=$1', [planetname]);
+        await client.query('DELETE FROM public.project WHERE owner_id=$1', [planetname]);
+        await client.query('DELETE FROM public.galaxy WHERE owner_id=$1', [planetname]);
+        await client.query('DELETE FROM public.galaxy_system_member WHERE planet_id=$1', [planetname]);
+        await client.query('DELETE FROM public.galaxy_member WHERE planet_id=$1', [planetname]);
+        await client.query('DELETE FROM public.project_member WHERE planet_id=$1', [planetname]);
         await client.query(
             'DELETE FROM planet WHERE unique_planetname = $1',
             [planetname]

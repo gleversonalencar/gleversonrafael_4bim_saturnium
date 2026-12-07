@@ -18,6 +18,9 @@ const adminRoutes = require('./routes/adminRoutes');
 const discoveryRoutes = require("./routes/discoveryRoutes");
 const authRoutes = require('./routes/authRoutes');
 const profileRoutes = require('./routes/profileRoutes');
+const projectRoutes = require('./routes/projectRoutes');
+const galaxyRoutes = require('./routes/galaxyRoutes');
+const socialRoutes = require('./routes/socialRoutes');
 const { getCurrentUser } = require('./middleware/authentication');
 const frontendPath = path.join(__dirname, '../frontend');
 
@@ -35,6 +38,19 @@ function protectPage(permission) {
             res.status(500).send('Unable to check your access right now.');
         }
     };
+}
+
+function protectAdminPanel(req, res, next) {
+    getCurrentUser(req)
+        .then(user => {
+            if (!user) return res.redirect('/landing/landing.html');
+            if (user.role !== 'admin') return res.status(403).send('Admin access is required to open this page.');
+            next();
+        })
+        .catch(error => {
+            console.error('Could not check admin panel access:', error);
+            res.status(500).send('Unable to check your access right now.');
+        });
 }
 
 app.use(cors({
@@ -60,8 +76,17 @@ app.get('/settings/settings.html', protectPage(), (req, res) =>
 app.get('/profile/profile.html', protectPage(), (req, res) =>
     res.sendFile(path.join(frontendPath, 'profile/profile.html'))
 );
+app.get('/admin/panel.html', protectAdminPanel, (req, res) =>
+    res.sendFile(path.join(frontendPath, 'admin/panel.html'))
+);
 app.get('/discovery/discovery.html', protectPage('canManageDiscoveries'), (req, res) =>
     res.sendFile(path.join(frontendPath, 'discovery/discovery.html'))
+);
+app.get('/projects/admin.html', protectPage('canManageProjects'), (req, res) =>
+    res.sendFile(path.join(frontendPath, 'projects/admin.html'))
+);
+app.get('/galaxies/admin.html', protectPage('canManageGalaxies'), (req, res) =>
+    res.sendFile(path.join(frontendPath, 'galaxies/admin.html'))
 );
 app.get('/planet/planet.html', protectPage('canManagePlanets'), (req, res) =>
     res.sendFile(path.join(frontendPath, 'planet/planet.html'))
@@ -85,6 +110,7 @@ app.use(async (req, res, next) => {
 
 // Serve the shared images folder at http://localhost:3001/images
 app.use('/images', express.static(path.join(__dirname, '../images')));
+app.use('/references', express.static(path.join(__dirname, '../references')));
 app.use('/user_icons', express.static(path.join(__dirname, '../user_icons')));
 app.use(express.static(frontendPath));
 
@@ -92,6 +118,9 @@ app.use('/admin', adminRoutes);
 app.use('/profiles', profileRoutes);
 app.use('/planets', planetRoutes);
 app.use('/discoveries', discoveryRoutes);
+app.use('/projects', projectRoutes);
+app.use('/galaxies', galaxyRoutes);
+app.use('/social', socialRoutes);
 
 app.use((req, res) => {
     res.status(404).json({ message: `Route ${req.originalUrl} not found` });

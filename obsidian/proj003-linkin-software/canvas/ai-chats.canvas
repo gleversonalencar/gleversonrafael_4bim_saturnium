@@ -1,0 +1,31 @@
+{
+	"nodes":[
+		{"id":"cf710fcba917d38c","type":"text","text":"Context","x":80,"y":-100,"width":250,"height":60,"color":"5"},
+		{"id":"10b8cab9e9eed1b1","type":"text","text":"Role","x":80,"y":-220,"width":250,"height":60,"color":"5"},
+		{"id":"bb9d982c2e84d435","type":"text","text":"Fullstack Instagram developer","x":380,"y":-220,"width":250,"height":60},
+		{"id":"b414cb153c0e3905","type":"text","text":"[[Folders structure]]","x":-340,"y":-322,"width":250,"height":60},
+		{"id":"b341ac427f57c90f","type":"text","text":"[[Initial context]]","x":-340,"y":-232,"width":250,"height":60},
+		{"id":"db043450b0797cd6","type":"text","text":"[[What is it about]]","x":-336,"y":-142,"width":250,"height":60},
+		{"id":"1e3a4f3349aaacb4","type":"text","text":"[[Current database]]","x":-335,"y":-40,"width":250,"height":60},
+		{"id":"d2f98d0b60571762","type":"text","text":"Goal","x":80,"y":40,"width":250,"height":60,"color":"5"},
+		{"id":"3f16c4e346e1148b","type":"text","text":"Files","x":469,"y":-45,"width":250,"height":60},
+		{"id":"ecd88c26fe013acd","type":"text","text":"[[linkin-mindmap.canvas]]","x":80,"y":-382,"width":250,"height":60,"color":"6"},
+		{"id":"470c8907fb511c37","type":"text","text":"[[pessoa]]","x":920,"y":-172,"width":250,"height":60},
+		{"id":"a5ab7963427cc061","type":"text","text":"[[produto]]","x":920,"y":-45,"width":250,"height":60},
+		{"id":"3bf0ca85a90b001c","type":"text","text":"[[menu-candyshop]]","x":920,"y":80,"width":250,"height":60}
+	],
+	"edges":[
+		{"id":"2963a564b67637da","fromNode":"b414cb153c0e3905","fromSide":"right","toNode":"cf710fcba917d38c","toSide":"left","toEnd":"none"},
+		{"id":"1ba5328f1c762184","fromNode":"cf710fcba917d38c","fromSide":"left","toNode":"b341ac427f57c90f","toSide":"right","toEnd":"none"},
+		{"id":"04a15820a32124c1","fromNode":"cf710fcba917d38c","fromSide":"bottom","toNode":"d2f98d0b60571762","toSide":"top"},
+		{"id":"aa685af8f5fda98b","fromNode":"10b8cab9e9eed1b1","fromSide":"bottom","toNode":"cf710fcba917d38c","toSide":"top"},
+		{"id":"0f4bb109690f7c71","fromNode":"10b8cab9e9eed1b1","fromSide":"right","toNode":"bb9d982c2e84d435","toSide":"left","toEnd":"none"},
+		{"id":"3de09d8a9a8ba7f8","fromNode":"db043450b0797cd6","fromSide":"bottom","toNode":"1e3a4f3349aaacb4","toSide":"top"},
+		{"id":"b3335c5ff7220c3e","fromNode":"b414cb153c0e3905","fromSide":"bottom","toNode":"b341ac427f57c90f","toSide":"top"},
+		{"id":"7ddc01f8bdd36d80","fromNode":"b341ac427f57c90f","fromSide":"bottom","toNode":"db043450b0797cd6","toSide":"top"},
+		{"id":"7a7c08e48bb7e9bb","fromNode":"cf710fcba917d38c","fromSide":"right","toNode":"3f16c4e346e1148b","toSide":"left"},
+		{"id":"d44837701688d6af","fromNode":"3f16c4e346e1148b","fromSide":"right","toNode":"470c8907fb511c37","toSide":"left"},
+		{"id":"f343fa8894747e9d","fromNode":"3f16c4e346e1148b","fromSide":"right","toNode":"a5ab7963427cc061","toSide":"left"},
+		{"id":"bd8e22ff94003ce2","fromNode":"3f16c4e346e1148b","fromSide":"right","toNode":"3bf0ca85a90b001c","toSide":"left"}
+	]
+}

@@ -1,6 +1,7 @@
 const API_BASE_URL = window.SATURNIUM_API_ORIGIN;
 let currentPlanetname = null;
 let operacao = null;
+let signedInPlanetname = null;
 
 // Elementos do DOM
 const form = document.getElementById('planetForm');
@@ -22,7 +23,12 @@ const iconDropzone = document.getElementById('planetIconDropzone');
 let previewObjectUrl = null;
 iconPreview.src = `${API_BASE_URL}/user_icons/default-avatar.jpg`;
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
+    const currentUserResponse = await window.saturniumFetch('/auth/me');
+    if (currentUserResponse.ok) {
+        const { user } = await currentUserResponse.json();
+        signedInPlanetname = user.unique_planetname;
+    }
     carregarPlanets();
 });
 
@@ -109,6 +115,8 @@ function limparFormulario() {
     setPlanetIconPreview(`${API_BASE_URL}/user_icons/default-avatar.jpg`);
     document.getElementById('admin_canManagePlanets').checked = false;
     document.getElementById('admin_canManageDiscoveries').checked = false;
+    document.getElementById('admin_canManageProjects').checked = false;
+    document.getElementById('admin_canManageGalaxies').checked = false;
 }
 
 function mostrarBotoes(btBuscar, btIncluir, btAlterar, btExcluir, btSalvar, btCancelar) {
@@ -129,13 +137,15 @@ async function obterAdminPrivileges(planetname) {
             return {
                 isAdmin: true,
                 admin_canManagePlanets: data.admin.admin_canmanageplanets || false,
-                admin_canManageDiscoveries: data.admin.admin_canmanagediscoveries || false
+                admin_canManageDiscoveries: data.admin.admin_canmanagediscoveries || false,
+                admin_canManageProjects: data.admin.admin_canmanageprojects || false,
+                admin_canManageGalaxies: data.admin.admin_canmanagegalaxies || false
             };
         }
-        return { isAdmin: false, admin_canManagePlanets: false, admin_canManageDiscoveries: false };
+        return { isAdmin: false, admin_canManagePlanets: false, admin_canManageDiscoveries: false, admin_canManageProjects: false, admin_canManageGalaxies: false };
     } catch (error) {
         console.error('Erro ao buscar privilégios:', error);
-        return { isAdmin: false, admin_canManagePlanets: false, admin_canManageDiscoveries: false };
+        return { isAdmin: false, admin_canManagePlanets: false, admin_canManageDiscoveries: false, admin_canManageProjects: false, admin_canManageGalaxies: false };
     }
 }
 
@@ -154,6 +164,12 @@ async function buscarPlanet() {
 
         if (response.ok && data.sucesso) {
             await preencherFormulario(data.planet);
+            if (planetname.toLowerCase() === String(signedInPlanetname || '').toLowerCase()) {
+                bloquearCampos(true);
+                mostrarBotoes(true, false, false, false, false, false);
+                mostrarMensagem('You cannot edit your own account from this page.', 'error');
+                return;
+            }
             mostrarBotoes(true, false, true, true, false, false);
             mostrarMensagem('Planet found!', 'success');
         } else {
@@ -185,6 +201,8 @@ async function preencherFormulario(planet) {
     const adminData = await obterAdminPrivileges(currentPlanetname);
     document.getElementById('admin_canManagePlanets').checked = adminData.admin_canManagePlanets;
     document.getElementById('admin_canManageDiscoveries').checked = adminData.admin_canManageDiscoveries;
+    document.getElementById('admin_canManageProjects').checked = adminData.admin_canManageProjects;
+    document.getElementById('admin_canManageGalaxies').checked = adminData.admin_canManageGalaxies;
 }
 
 async function incluirPlanet() {
@@ -231,7 +249,9 @@ async function salvarOperacao() {
     const admin = {
         admin_id: planetname,
         admin_canManagePlanets: document.getElementById('admin_canManagePlanets').checked,
-        admin_canManageDiscoveries: document.getElementById('admin_canManageDiscoveries').checked
+        admin_canManageDiscoveries: document.getElementById('admin_canManageDiscoveries').checked,
+        admin_canManageProjects: document.getElementById('admin_canManageProjects').checked,
+        admin_canManageGalaxies: document.getElementById('admin_canManageGalaxies').checked
     };
 
     const caminhoAdmin = `${API_BASE_URL}/admin/${currentPlanetname || planetname}`;
@@ -256,7 +276,7 @@ async function salvarOperacao() {
 
                 await uploadPlanetIcon(planetname);
 
-                if (admin.admin_canManagePlanets || admin.admin_canManageDiscoveries) {
+                if (admin.admin_canManagePlanets || admin.admin_canManageDiscoveries || admin.admin_canManageProjects || admin.admin_canManageGalaxies) {
                     await window.saturniumFetch(`${API_BASE_URL}/admin`, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
@@ -285,7 +305,7 @@ async function salvarOperacao() {
                 await uploadPlanetIcon(planetname);
 
                 const respVerifAdmin = await window.saturniumFetch(caminhoAdmin);
-                if (admin.admin_canManagePlanets || admin.admin_canManageDiscoveries) {
+                if (admin.admin_canManagePlanets || admin.admin_canManageDiscoveries || admin.admin_canManageProjects || admin.admin_canManageGalaxies) {
                     // Não é admin... logo torne-o um admin.
                     if (respVerifAdmin.status === 404) {
                         await window.saturniumFetch(`${API_BASE_URL}/admin`, {
@@ -384,7 +404,7 @@ async function renderizarTabelaPlanets(planets) {
     paginationInfo.textContent = `Showing 1–${total} of ${total} planets`;
 
     if (!planets || planets.length === 0) {
-        planetsTableBody.innerHTML = '<tr><td colspan="6" style="text-align:center;">No planet has been found.</td></tr>';
+        planetsTableBody.innerHTML = '<tr><td colspan="7" style="text-align:center;">No planet has been found.</td></tr>';
         return;
     }
 
@@ -416,9 +436,12 @@ async function renderizarTabelaPlanets(planets) {
             <td>${acc.planet_email}</td>
             <td>${adminData.admin_canManagePlanets ? '<span class="badge-yes">✓ Yes</span>' : '<span class="badge-no">No</span>'}</td>
             <td>${adminData.admin_canManageDiscoveries ? '<span class="badge-yes">✓ Yes</span>' : '<span class="badge-no">No</span>'}</td>
+            <td>${adminData.admin_canManageProjects ? '<span class="badge-yes">✓ Yes</span>' : '<span class="badge-no">No</span>'}</td>
+            <td>${adminData.admin_canManageGalaxies ? '<span class="badge-yes">✓ Yes</span>' : '<span class="badge-no">No</span>'}</td>
             <td>
+                ${acc.unique_planetname.toLowerCase() === String(signedInPlanetname || '').toLowerCase() ? '<span class="self-account-label">Your account</span>' : `
                 <button type="button" class="action-btn" onclick="selecionarPlanet('${acc.unique_planetname}')" title="Editar">✏️</button>
-                <button type="button" class="action-btn" onclick="prepararExclusao('${acc.unique_planetname}')" title="Excluir">🗑️</button>
+                <button type="button" class="action-btn" onclick="prepararExclusao('${acc.unique_planetname}')" title="Excluir">🗑️</button>`}
             </td>
         `;
         planetsTableBody.appendChild(row);

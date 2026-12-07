@@ -1,0 +1,31 @@
+const express = require('express');
+const multer = require('multer');
+const router = express.Router();
+const galaxies = require('../controllers/galaxyController');
+const { requireAuth, requirePermission } = require('../middleware/authentication');
+
+router.use(requireAuth);
+const images = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024, files: 2 }, fileFilter: (req, file, callback) => callback(null, file.mimetype.startsWith('image/')) }).fields([{ name: 'icon', maxCount: 1 }, { name: 'cover', maxCount: 1 }]);
+router.get('/mine', galaxies.mine);
+router.get('/eligible', galaxies.eligible);
+router.get('/public', galaxies.publicList);
+router.get('/admin/all', requirePermission('canManageGalaxies'), galaxies.adminList);
+router.get('/admin/:id', requirePermission('canManageGalaxies'), galaxies.adminGet);
+router.post('/admin', requirePermission('canManageGalaxies'), galaxies.adminCreate);
+router.put('/admin/:id', requirePermission('canManageGalaxies'), galaxies.adminUpdate);
+router.delete('/admin/:id', requirePermission('canManageGalaxies'), galaxies.adminDelete);
+router.get('/:id/manage-options', galaxies.manageOptions);
+router.put('/:id/follow', galaxies.toggleFollow);
+router.post('/', images, galaxies.create);
+router.get('/:id/systems/:systemId', galaxies.getSystem);
+router.get('/:id', galaxies.get);
+router.put('/:id', images, galaxies.update);
+router.delete('/:id', galaxies.remove);
+router.post('/:id/membership', galaxies.membership);
+router.post('/:id/systems', galaxies.createSystem);
+router.put('/:id/systems/:systemId', galaxies.updateSystem);
+router.delete('/:id/systems/:systemId', galaxies.removeSystem);
+router.put('/:id/members/:planetname/systems', galaxies.setMemberSystems);
+router.put('/:id/content', galaxies.syncContent);
+
+module.exports = router;

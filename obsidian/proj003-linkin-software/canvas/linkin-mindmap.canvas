@@ -1,0 +1,42 @@
+{
+	"nodes":[
+		{"id":"e5fbec2ee98b358b","type":"text","text":"Name: Linkin","x":-352,"y":60,"width":250,"height":60},
+		{"id":"024137ebe7c4b2c3","type":"text","text":"Brand-icon: ","x":-352,"y":160,"width":250,"height":60},
+		{"id":"b654af1aedf631ca","type":"file","file":"proj003-linkin-software/references/linkin-icon.png","x":-367,"y":290,"width":280,"height":400},
+		{"id":"21a6814fa80a9b8d","type":"text","text":"<h1 style=\"font-size: 100px; text-align: center;\"> App</h1>","x":38,"y":-280,"width":360,"height":200,"color":"6"},
+		{"id":"5d4854fcb03db154","type":"text","text":"Pages","x":101,"y":-492,"width":250,"height":60},
+		{"id":"4d60eff62309abc8","type":"text","text":"Manage Users","x":261,"y":-795,"width":250,"height":60},
+		{"id":"a3744c823689d47a","type":"text","text":"[[ai-chats.canvas]]","x":433,"y":123,"width":250,"height":60,"color":"3"},
+		{"id":"b513521cb166ec63","type":"text","text":"Manage Posts","x":-52,"y":-796,"width":250,"height":60},
+		{"id":"ef2ef3c60225d23c","type":"file","file":"proj003-linkin-software/references/manage-posts.png","x":-212,"y":-1256,"width":400,"height":372},
+		{"id":"2ceb34fc5b6af8b2","type":"file","file":"proj003-linkin-software/references/manage-users.png","x":240,"y":-1184,"width":400,"height":300},
+		{"id":"e767e51bdaf06bea","type":"text","text":"Admin Panel","x":-443,"y":-771,"width":250,"height":60},
+		{"id":"197988d42e05ce70","type":"file","file":"proj003-linkin-software/references/admin-panel.png","x":-820,"y":-1167,"width":400,"height":267},
+		{"id":"b81d8d33b2220c38","type":"file","file":"proj003-linkin-software/references/home.png","x":840,"y":-1170,"width":399,"height":201},
+		{"id":"15e162ccbe1f7489","type":"text","text":"Home","x":745,"y":-700,"width":250,"height":60},
+		{"id":"32a640b257780a7c","type":"file","file":"proj003-linkin-software/references/posts.png","x":1184,"y":-881,"width":400,"height":281},
+		{"id":"18660057c3311e8e","type":"file","file":"proj003-linkin-software/references/other-posts.png","x":1239,"y":-492,"width":290,"height":400},
+		{"id":"a5334c918e891561","type":"text","text":"[[posts.canvas]]","x":-492,"y":-492,"width":250,"height":60},
+		{"id":"3c24ea5cdc514761","type":"text","text":"[[Tasks]]","x":440,"y":-492,"width":250,"height":60},
+		{"id":"1016c43548bdc52c","type":"text","text":"[[hero-a]]","x":973,"y":74,"width":250,"height":60}
+	],
+	"edges":[
+		{"id":"b225af094855386c","fromNode":"024137ebe7c4b2c3","fromSide":"bottom","toNode":"b654af1aedf631ca","toSide":"top"},
+		{"id":"004461705d534fc2","fromNode":"e5fbec2ee98b358b","fromSide":"bottom","toNode":"024137ebe7c4b2c3","toSide":"top"},
+		{"id":"e46dba0c4817f663","fromNode":"15e162ccbe1f7489","fromSide":"right","toNode":"b81d8d33b2220c38","toSide":"bottom"},
+		{"id":"068d58164ec486fe","fromNode":"a5334c918e891561","fromSide":"right","toNode":"5d4854fcb03db154","toSide":"left"},
+		{"id":"8397c4fe4114adb4","fromNode":"21a6814fa80a9b8d","fromSide":"bottom","toNode":"e5fbec2ee98b358b","toSide":"top"},
+		{"id":"cb089285990a85d6","fromNode":"21a6814fa80a9b8d","fromSide":"top","toNode":"5d4854fcb03db154","toSide":"bottom"},
+		{"id":"950e9d42e82777a3","fromNode":"15e162ccbe1f7489","fromSide":"right","toNode":"18660057c3311e8e","toSide":"left"},
+		{"id":"ed5222edaa0966f4","fromNode":"5d4854fcb03db154","fromSide":"top","toNode":"15e162ccbe1f7489","toSide":"left"},
+		{"id":"376179f4e055194e","fromNode":"5d4854fcb03db154","fromSide":"top","toNode":"4d60eff62309abc8","toSide":"bottom"},
+		{"id":"0f4fe31250f465c2","fromNode":"21a6814fa80a9b8d","fromSide":"bottom","toNode":"a3744c823689d47a","toSide":"top"},
+		{"id":"f77c47d84bb7aaf4","fromNode":"5d4854fcb03db154","fromSide":"top","toNode":"b513521cb166ec63","toSide":"bottom"},
+		{"id":"542f35b8a71a1f16","fromNode":"b513521cb166ec63","fromSide":"top","toNode":"ef2ef3c60225d23c","toSide":"bottom"},
+		{"id":"44a768188dc8effe","fromNode":"4d60eff62309abc8","fromSide":"top","toNode":"2ceb34fc5b6af8b2","toSide":"bottom"},
+		{"id":"f7cdc7b890e73ff4","fromNode":"15e162ccbe1f7489","fromSide":"right","toNode":"32a640b257780a7c","toSide":"left"},
+		{"id":"87bd680e5233b6fa","fromNode":"5d4854fcb03db154","fromSide":"top","toNode":"e767e51bdaf06bea","toSide":"bottom"},
+		{"id":"f0481f1ab93be988","fromNode":"e767e51bdaf06bea","fromSide":"top","toNode":"197988d42e05ce70","toSide":"bottom"},
+		{"id":"58d45ca9f6384953","fromNode":"5d4854fcb03db154","fromSide":"right","toNode":"3c24ea5cdc514761","toSide":"left"}
+	]
+}

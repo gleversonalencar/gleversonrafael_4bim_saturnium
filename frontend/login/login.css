@@ -53,6 +53,17 @@ body {
     text-align: center;
 }
 
+.auth-brand {
+    display: block;
+    width: min(280px, 86%);
+    height: 86px;
+    background-image: url("../../references/saturnium-brand.png");
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
+    margin: 0 auto 30px;
+}
+
 .form-fields {
     display: grid;
     gap: 22px;
@@ -189,3 +200,8 @@ body {
         transition-duration: 0.01ms !important;
     }
 }
+*{scrollbar-color:rgba(164,177,198,.38) rgba(5,11,22,.32);scrollbar-width:thin}
+*::-webkit-scrollbar{width:9px;height:9px}
+*::-webkit-scrollbar-track{background:rgba(5,11,22,.32);border-radius:99px}
+*::-webkit-scrollbar-thumb{background:rgba(164,177,198,.38);border:2px solid rgba(5,11,22,.32);border-radius:99px}
+*::-webkit-scrollbar-thumb:hover{background:rgba(196,207,224,.58)}

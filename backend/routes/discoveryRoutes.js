@@ -22,7 +22,10 @@ router.get("/planets/search", requirePermission("canManageDiscoveries"), discove
 
 router.get("/", requireAuth, discoveryController.getAllDiscoveries);
 router.post("/share", requireAuth, shareUpload.single("image"), discoveryController.shareDiscovery);
+router.get("/interactions", requireAuth, discoveryController.getInteractionsBatch);
 router.get("/:id/comments", requireAuth, discoveryController.getComments);
+router.get("/:id/interactions", requireAuth, discoveryController.getInteractions);
+router.get("/:id/incentives", requireAuth, require('../controllers/socialController').getDiscoveryIncentives);
 router.post("/:id/comments", requireAuth, discoveryController.addComment);
 router.put("/:id/mine", requireAuth, editUpload.single("image"), discoveryController.updateOwnDiscovery);
 router.delete("/:id/mine", requireAuth, discoveryController.deleteOwnDiscovery);

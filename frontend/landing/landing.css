@@ -37,6 +37,48 @@ body {
     z-index: -1;
 }
 
+.comet-layer {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.comet {
+    position: absolute;
+    top: 3vh;
+    right: -8px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    box-shadow: 0 0 8px 3px rgba(224, 218, 255, .8), 0 0 22px 7px rgba(183, 162, 232, .42);
+    opacity: 0;
+    transform: rotate(135deg);
+    animation: comet-cross 14s linear infinite;
+}
+
+.comet-two { animation-delay:4.66s; }
+.comet-three { animation-delay:9.33s; }
+
+.comet::before {
+    content: "";
+    position: absolute;
+    top: 2px;
+    right: 5px;
+    width: clamp(110px, 16vw, 210px);
+    height: 2px;
+    background: linear-gradient(to right, transparent, rgba(183, 162, 232, .35), #FFFFFF);
+}
+
+@keyframes comet-cross {
+    0%, 60% { opacity: 0; transform: translate(0, 0) rotate(150deg); }
+    62% { opacity: 1; }
+    76% { opacity: 1; transform: translate(-110vw, 110vh) rotate(150deg); }
+    79%, 100% { opacity: 0; transform: translate(-110vw, 110vh) rotate(150deg); }
+}
+
 
 /* =========================
    NAVIGATION BAR
@@ -129,6 +171,7 @@ body {
 /* Main title */
 
 .hero h1 {
+    position: relative;
     font-family: "DM Sans", sans-serif;
     font-weight: 600;
 
@@ -136,6 +179,13 @@ body {
 
     color: #FFFFFF;
     letter-spacing: 1px;
+    text-shadow: 0 0 14px rgba(183, 162, 232, .2);
+    animation: title-emphasis 3.4s ease-in-out infinite;
+}
+
+@keyframes title-emphasis {
+    0%,100% { text-shadow:0 0 12px rgba(183,162,232,.14); }
+    50% { text-shadow:0 0 22px rgba(224,218,255,.52),0 0 42px rgba(124,87,179,.24); }
 }
 
 /* Subtitle */
@@ -155,7 +205,15 @@ body {
    JOIN BUTTON
 ========================= */
 
+@property --join-angle {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: 0deg;
+}
+
 .join-button {
+    position: relative;
+    isolation: isolate;
     margin-top: 20px;
     display: block;
 
@@ -165,6 +223,7 @@ body {
     background-color: #FFFFFF;
     color: #101B35;
 
+    border: 1px solid rgba(224, 218, 255, .85);
     border-radius: 50px;
 
     font-family: "Roboto", sans-serif;
@@ -175,9 +234,38 @@ body {
 
     cursor: pointer;
     text-decoration: none;
-    transition: 0.3s ease;
+    transition: background-color 0.3s ease, color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
 
     z-index: 2;
+}
+
+.join-button::before {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    z-index: 1;
+    border-radius: inherit;
+    padding: 2px;
+    background: conic-gradient(from var(--join-angle), transparent 0 69%, #B7A2E8 78%, #FFFFFF 86%, #B7A2E8 93%, transparent 100%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    filter: drop-shadow(0 0 5px rgba(183, 162, 232, .75));
+    pointer-events: none;
+    animation: join-border-orbit 3.8s linear infinite;
+}
+
+.join-button { animation:join-invite-pulse 2.6s ease-in-out infinite; }
+.join-button:hover { box-shadow: 0 0 28px rgba(183, 162, 232, .6); transform:scale(1.045); }
+
+@keyframes join-invite-pulse {
+    0%,100% { box-shadow:0 0 0 rgba(183,162,232,0); }
+    50% { box-shadow:0 0 22px rgba(183,162,232,.48),0 0 42px rgba(124,87,179,.22); }
+}
+
+@keyframes join-border-orbit {
+    to { --join-angle: 360deg; }
 }
 
 
@@ -283,3 +371,13 @@ body {
     }
 
 }
+
+@media (prefers-reduced-motion: reduce) {
+    .comet { animation: none; }
+    .join-button,.join-button::before,.hero h1 { animation: none; }
+}
+*{scrollbar-color:rgba(164,177,198,.38) rgba(5,11,22,.32);scrollbar-width:thin}
+*::-webkit-scrollbar{width:9px;height:9px}
+*::-webkit-scrollbar-track{background:rgba(5,11,22,.32);border-radius:99px}
+*::-webkit-scrollbar-thumb{background:rgba(164,177,198,.38);border:2px solid rgba(5,11,22,.32);border-radius:99px}
+*::-webkit-scrollbar-thumb:hover{background:rgba(196,207,224,.58)}

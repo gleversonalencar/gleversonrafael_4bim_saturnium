@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#081226">
+  <title>Admin panel · Saturnium</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="admin-panel.css">
+  <link rel="stylesheet" href="../menu/menu.css">
+</head>
+<body>
+  <main class="admin-panel">
+    <section class="admin-welcome" aria-labelledby="admin-title">
+      <img class="admin-avatar" id="admin-avatar" src="../../user_icons/default-avatar.jpg" alt="">
+      <p class="admin-eyebrow">Saturnium administration</p>
+      <h1 id="admin-title">Welcome,<br><span id="admin-name">Administrator</span></h1>
+      <p class="admin-permissions" id="admin-permissions">Loading your permissions…</p>
+    </section>
+
+    <section class="admin-options" aria-labelledby="admin-options-title">
+      <h2 id="admin-options-title">Select an option</h2>
+      <div class="admin-option-grid" id="admin-option-grid" aria-live="polite"></div>
+      <p class="admin-empty" id="admin-empty" hidden>No management pages are enabled for this admin account.</p>
+    </section>
+  </main>
+  <script src="../api-config.js"></script>
+  <script src="../menu/menu.js"></script>
+  <script src="admin-panel.js"></script>
+</body>
+</html>

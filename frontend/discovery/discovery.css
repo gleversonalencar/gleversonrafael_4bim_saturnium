@@ -1050,12 +1050,13 @@ textarea.form-control {
 @media (max-width: 1450px) and (min-width: 901px) {
 
     .page-container {
-        width: calc(100% - 300px);
+        width: calc(100% - var(--sidebar-width, 238px) - 62px);
 
         max-width: 1180px;
 
-        margin-left: 270px;
+        margin-left: calc(var(--sidebar-width, 238px) + 32px);
         margin-right: 24px;
+        transition: width .32s cubic-bezier(.2,.75,.25,1), margin-left .32s cubic-bezier(.2,.75,.25,1);
 
         padding-top: 46px;
         padding-bottom: 80px;

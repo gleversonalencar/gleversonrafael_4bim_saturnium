@@ -21,7 +21,9 @@ function userResponse(user) {
         user_icon: user.user_icon,
         role: user.role,
         canManagePlanets: user.canManagePlanets,
-        canManageDiscoveries: user.canManageDiscoveries
+        canManageDiscoveries: user.canManageDiscoveries,
+        canManageProjects: user.canManageProjects,
+        canManageGalaxies: user.canManageGalaxies
     };
 }
 
@@ -96,7 +98,7 @@ exports.signup = async (req, res) => {
             [hashSessionToken(token), uniquePlanetname, SESSION_LENGTH_DAYS]
         );
         res.setHeader('Set-Cookie', `${COOKIE_NAME}=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${SESSION_LENGTH_DAYS * 24 * 60 * 60}${process.env.NODE_ENV === 'production' ? '; Secure' : ''}`);
-        res.status(201).json({ message: 'Your Saturnium account is ready.', user: userResponse({ ...result.rows[0], role: 'user', canManagePlanets: false, canManageDiscoveries: false }) });
+        res.status(201).json({ message: 'Your Saturnium account is ready.', user: userResponse({ ...result.rows[0], role: 'user', canManagePlanets: false, canManageDiscoveries: false, canManageProjects: false, canManageGalaxies: false }) });
     } catch (error) {
         console.error('Sign-up failed:', error);
         if (error.code === '23505') {

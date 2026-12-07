@@ -13,6 +13,78 @@ const saveUploadedImage = (buffer, imgId) => {
     fs.writeFileSync(targetPath, buffer);
 };
 
+function parseProjectIds(value) {
+    if (value === undefined) return null;
+    const raw = Array.isArray(value) ? value : String(value).split(',').filter(Boolean);
+    const ids = [...new Set(raw.map(Number))];
+    if (ids.some(id => !Number.isSafeInteger(id) || id < 1)) {
+        const error = new Error('Choose valid projects.'); error.status = 400; throw error;
+    }
+    return ids;
+}
+
+async function syncDiscoveryProjects(client, discoveryId, planetId, value) {
+    const projectIds = parseProjectIds(value);
+    if (projectIds === null) return;
+    if (projectIds.length) {
+        const allowed = await client.query(`SELECT p.project_id FROM public.project p
+            WHERE p.project_id = ANY($1::bigint[]) AND (p.owner_id = $2 OR EXISTS (
+                SELECT 1 FROM public.project_member m WHERE m.project_id = p.project_id
+                AND m.planet_id = $2 AND m.status = 'accepted'
+            ))`, [projectIds, planetId]);
+        if (allowed.rows.length !== projectIds.length) {
+            const error = new Error('You can only assign discoveries to projects you belong to.'); error.status = 403; throw error;
+        }
+    }
+    await client.query(`DELETE FROM public.project_discovery pd USING public.project p
+        WHERE pd.project_id = p.project_id AND pd.discovery_id = $1
+        AND (p.owner_id = $2 OR EXISTS (SELECT 1 FROM public.project_member m
+            WHERE m.project_id = p.project_id AND m.planet_id = $2 AND m.status = 'accepted'))`, [discoveryId, planetId]);
+    for (const projectId of projectIds) {
+        await client.query(`INSERT INTO public.project_discovery (project_id, discovery_id)
+            VALUES ($1, $2) ON CONFLICT DO NOTHING`, [projectId, discoveryId]);
+    }
+}
+
+function parseGalaxySelections(value) {
+    if (value === undefined) return null;
+    let selections = value;
+    if (typeof selections === 'string') {
+        try { selections = JSON.parse(selections); } catch { throw Object.assign(new Error('Choose valid galaxies.'), { status: 400 }); }
+    }
+    if (!Array.isArray(selections)) throw Object.assign(new Error('Choose valid galaxies.'), { status: 400 });
+    const unique = new Map();
+    for (const selection of selections) {
+        const galaxyId = Number(selection?.galaxy_id);
+        const systemId = selection?.system_id ? Number(selection.system_id) : null;
+        if (!Number.isSafeInteger(galaxyId) || galaxyId < 1 || (selection?.system_id && (!Number.isSafeInteger(systemId) || systemId < 1))) throw Object.assign(new Error('Choose valid galaxies and systems.'), { status: 400 });
+        unique.set(`${galaxyId}:${systemId || ''}`, { galaxy_id: galaxyId, system_id: systemId });
+    }
+    return [...unique.values()];
+}
+
+async function syncDiscoveryGalaxies(client, discoveryId, planetId, value) {
+    const selections = parseGalaxySelections(value);
+    if (selections === null) return;
+    const ownership = await client.query('SELECT planet_id FROM public.discovery WHERE discovery_id=$1', [discoveryId]);
+    if (!ownership.rows.length || ownership.rows[0].planet_id !== planetId) return;
+    if (selections.length) {
+        const ids = [...new Set(selections.map(item => item.galaxy_id))];
+        const allowed = await client.query(`SELECT g.galaxy_id FROM public.galaxy g WHERE g.galaxy_id=ANY($1::bigint[])
+            AND (g.owner_id=$2 OR EXISTS(SELECT 1 FROM public.galaxy_member gm WHERE gm.galaxy_id=g.galaxy_id AND gm.planet_id=$2 AND gm.status='accepted'))`, [ids, planetId]);
+        if (allowed.rows.length !== ids.length) throw Object.assign(new Error('You can only add discoveries to galaxies you belong to.'), { status: 403 });
+        for (const selection of selections) {
+            if (!selection.system_id) continue;
+            const allowedSystem = await client.query(`SELECT 1 FROM public.galaxy_system s JOIN public.galaxy g ON g.galaxy_id=s.galaxy_id
+                WHERE s.system_id=$1 AND s.galaxy_id=$2 AND (g.owner_id=$3 OR EXISTS(SELECT 1 FROM public.galaxy_system_member sm WHERE sm.system_id=s.system_id AND sm.planet_id=$3))`, [selection.system_id, selection.galaxy_id, planetId]);
+            if (!allowedSystem.rows.length) throw Object.assign(new Error('You can only choose systems you belong to.'), { status: 403 });
+        }
+    }
+    await client.query(`DELETE FROM public.galaxy_discovery gd USING public.galaxy g WHERE gd.galaxy_id=g.galaxy_id AND gd.discovery_id=$1
+        AND (g.owner_id=$2 OR EXISTS(SELECT 1 FROM public.galaxy_member gm WHERE gm.galaxy_id=g.galaxy_id AND gm.planet_id=$2 AND gm.status='accepted'))`, [discoveryId, planetId]);
+    for (const selection of selections) await client.query('INSERT INTO public.galaxy_discovery(galaxy_id,discovery_id,system_id) VALUES($1,$2,$3) ON CONFLICT DO NOTHING', [selection.galaxy_id, discoveryId, selection.system_id]);
+}
+
 const discoveryController = {
     searchPlanets: async (req, res) => {
         try {
@@ -44,6 +116,9 @@ const discoveryController = {
 
     getAllDiscoveries: async (req, res) => {
         try {
+            const paginated = req.query.limit !== undefined || req.query.offset !== undefined;
+            const limit = Math.min(10, Math.max(1, Number(req.query.limit) || 10));
+            const offset = Math.max(0, Number(req.query.offset) || 0);
             const sql = `
                 SELECT
                     d.discovery_id,
@@ -52,12 +127,24 @@ const discoveryController = {
                     p.planet_name,
                     p.user_icon,
                     d.img_id,
+                    d.created_at,
+                    COALESCE((SELECT count(*)::int FROM public.discovery_like l WHERE l.discovery_id=d.discovery_id),0) AS incentive_count,
+                    COALESCE((SELECT sum((SELECT count(*) FROM public.planet_follow f WHERE f.followed_id=l.planet_id))::int FROM public.discovery_like l WHERE l.discovery_id=d.discovery_id),0) AS incentive_reach_score,
+                    COALESCE((SELECT count(*)::int FROM public.planet_follow f WHERE f.followed_id=d.planet_id),0) AS follower_count,
+                    EXISTS(SELECT 1 FROM public.planet_follow f WHERE f.follower_id=$1 AND f.followed_id=d.planet_id) AS is_following,
+                    COALESCE((SELECT array_agg(pd.project_id ORDER BY pd.project_id)
+                        FROM public.project_discovery pd WHERE pd.discovery_id = d.discovery_id), ARRAY[]::bigint[]) AS project_ids,
+                    COALESCE((SELECT json_agg(json_build_object('galaxy_id',gd.galaxy_id,'system_id',gd.system_id) ORDER BY gd.galaxy_id,gd.system_id NULLS FIRST)
+                        FROM public.galaxy_discovery gd JOIN public.galaxy g ON g.galaxy_id=gd.galaxy_id WHERE gd.discovery_id=d.discovery_id
+                        AND (g.is_public=TRUE OR g.owner_id=$1 OR EXISTS(SELECT 1 FROM public.galaxy_member gm WHERE gm.galaxy_id=g.galaxy_id AND gm.planet_id=$1 AND gm.status='accepted'))), '[]'::json) AS galaxy_selections,
                     COALESCE(d.planet_id = $1, FALSE) AS is_owner
                 FROM public.discovery d
                 LEFT JOIN public.planet p ON p.unique_planetname = d.planet_id
-                ORDER BY d.discovery_id ASC;
+                ORDER BY d.created_at DESC, d.discovery_id DESC ${paginated ? 'LIMIT $2 OFFSET $3' : ''};
             `;
-            const result = await query(sql, [req.user.unique_planetname]);
+            const result = paginated
+                ? await query(sql, [req.user.unique_planetname, limit, offset])
+                : await query(sql, [req.user.unique_planetname]);
             res.status(200).json(result.rows);
         } catch (error) {
             console.error("Error fetching discoveries:", error);
@@ -76,6 +163,11 @@ const discoveryController = {
                     p.planet_name,
                     p.user_icon,
                     d.img_id,
+                    COALESCE((SELECT array_agg(pd.project_id ORDER BY pd.project_id)
+                        FROM public.project_discovery pd WHERE pd.discovery_id = d.discovery_id), ARRAY[]::bigint[]) AS project_ids,
+                    COALESCE((SELECT json_agg(json_build_object('galaxy_id',gd.galaxy_id,'system_id',gd.system_id) ORDER BY gd.galaxy_id,gd.system_id NULLS FIRST)
+                        FROM public.galaxy_discovery gd JOIN public.galaxy g ON g.galaxy_id=gd.galaxy_id WHERE gd.discovery_id=d.discovery_id
+                        AND (g.is_public=TRUE OR g.owner_id=$2 OR EXISTS(SELECT 1 FROM public.galaxy_member gm WHERE gm.galaxy_id=g.galaxy_id AND gm.planet_id=$2 AND gm.status='accepted'))), '[]'::json) AS galaxy_selections,
                     COALESCE(d.planet_id = $2, FALSE) AS is_owner
                 FROM public.discovery d
                 LEFT JOIN public.planet p ON p.unique_planetname = d.planet_id
@@ -91,6 +183,61 @@ const discoveryController = {
         } catch (error) {
             console.error("Error fetching discovery by ID:", error);
             res.status(500).json({ message: "Database query error" });
+        }
+    },
+
+    getInteractions: async (req, res) => {
+        const id = Number(req.params.id);
+        if (!Number.isSafeInteger(id) || id < 1) return res.status(400).json({ message: 'Invalid discovery.' });
+        try {
+            const result = await query(`SELECT d.discovery_id,d.created_at,d.planet_id AS planetname,p.planet_name,p.user_icon,
+                COALESCE((SELECT count(*)::int FROM public.discovery_like l WHERE l.discovery_id=d.discovery_id),0) AS incentive_count,
+                COALESCE((SELECT count(*)::int FROM public.discovery_comment c WHERE c.discovery_id=d.discovery_id),0) AS comment_count,
+                EXISTS(SELECT 1 FROM public.discovery_like l WHERE l.discovery_id=d.discovery_id AND l.planet_id=$2) AS is_incentivized,
+                COALESCE((SELECT count(*)::int FROM public.planet_follow f WHERE f.followed_id=d.planet_id),0) AS follower_count,
+                EXISTS(SELECT 1 FROM public.planet_follow f WHERE f.follower_id=$2 AND f.followed_id=d.planet_id) AS is_following,
+                COALESCE((SELECT json_agg(json_build_object('id',g.galaxy_id,'name',g.name) ORDER BY g.name)
+                    FROM public.galaxy_discovery gd JOIN public.galaxy g ON g.galaxy_id=gd.galaxy_id
+                    WHERE gd.discovery_id=d.discovery_id AND (g.is_public=TRUE OR g.owner_id=$2 OR EXISTS(
+                        SELECT 1 FROM public.galaxy_member gm WHERE gm.galaxy_id=g.galaxy_id AND gm.planet_id=$2 AND gm.status='accepted'))),'[]'::json) AS galaxies,
+                COALESCE((SELECT json_agg(json_build_object('id',p.project_id,'name',p.title) ORDER BY p.title)
+                    FROM public.project_discovery pd JOIN public.project p ON p.project_id=pd.project_id
+                    WHERE pd.discovery_id=d.discovery_id),'[]'::json) AS projects
+                FROM public.discovery d LEFT JOIN public.planet p ON p.unique_planetname=d.planet_id WHERE d.discovery_id=$1`, [id, req.user.unique_planetname]);
+            if (!result.rows.length) return res.status(404).json({ message: 'Discovery not found.' });
+            res.json(result.rows[0]);
+        } catch (error) {
+            console.error('Could not load discovery interactions:', error);
+            res.status(500).json({ message: 'Could not load discovery interactions.' });
+        }
+    },
+
+    getInteractionsBatch: async (req, res) => {
+        const raw = String(req.query.ids || '').split(',').filter(Boolean);
+        const ids = [...new Set(raw.map(Number))];
+        if (!ids.length || ids.length > 200 || ids.some(id => !Number.isSafeInteger(id) || id < 1)) {
+            return res.status(400).json({ message: 'Choose up to 200 valid discoveries.' });
+        }
+        try {
+            const result = await query(`SELECT d.discovery_id,d.created_at,d.planet_id AS planetname,p.planet_name,p.user_icon,
+                (SELECT count(*)::int FROM public.discovery_like l WHERE l.discovery_id=d.discovery_id) AS incentive_count,
+                (SELECT count(*)::int FROM public.discovery_comment c WHERE c.discovery_id=d.discovery_id) AS comment_count,
+                EXISTS(SELECT 1 FROM public.discovery_like l WHERE l.discovery_id=d.discovery_id AND l.planet_id=$2) AS is_incentivized,
+                (SELECT count(*)::int FROM public.planet_follow f WHERE f.followed_id=d.planet_id) AS follower_count,
+                EXISTS(SELECT 1 FROM public.planet_follow f WHERE f.follower_id=$2 AND f.followed_id=d.planet_id) AS is_following,
+                COALESCE((SELECT json_agg(json_build_object('id',g.galaxy_id,'name',g.name) ORDER BY g.name)
+                    FROM public.galaxy_discovery gd JOIN public.galaxy g ON g.galaxy_id=gd.galaxy_id
+                    WHERE gd.discovery_id=d.discovery_id AND (g.is_public=TRUE OR g.owner_id=$2 OR EXISTS(
+                        SELECT 1 FROM public.galaxy_member gm WHERE gm.galaxy_id=g.galaxy_id AND gm.planet_id=$2 AND gm.status='accepted'))),'[]'::json) AS galaxies,
+                COALESCE((SELECT json_agg(json_build_object('id',pr.project_id,'name',pr.title) ORDER BY pr.title)
+                    FROM public.project_discovery pd JOIN public.project pr ON pr.project_id=pd.project_id
+                    WHERE pd.discovery_id=d.discovery_id),'[]'::json) AS projects
+                FROM public.discovery d LEFT JOIN public.planet p ON p.unique_planetname=d.planet_id
+                WHERE d.discovery_id=ANY($1::int[])`, [ids, req.user.unique_planetname]);
+            res.json({ interactions: result.rows });
+        } catch (error) {
+            console.error('Could not load discovery interactions:', error);
+            res.status(500).json({ message: 'Could not load discovery interactions.' });
         }
     },
 
@@ -126,6 +273,15 @@ const discoveryController = {
             imagePath = path.join(IMAGES_DIR, `${imgId}.png`);
             if (!fs.existsSync(IMAGES_DIR)) fs.mkdirSync(IMAGES_DIR, { recursive: true });
             fs.writeFileSync(imagePath, imageBuffer, { flag: 'wx' });
+            await syncDiscoveryProjects(client, discoveryId, planetname, req.body.project_ids);
+            await syncDiscoveryGalaxies(client, discoveryId, planetname, req.body.galaxy_selections);
+            await client.query(`INSERT INTO public.app_notification(recipient_id,actor_id,notification_type,discovery_id)
+                SELECT recipient_id,$1,'discovery_post',$2 FROM (
+                    SELECT follower_id AS recipient_id FROM public.planet_follow WHERE followed_id=$1
+                    UNION SELECT gf.follower_id FROM public.galaxy_discovery gd JOIN public.galaxy_follow gf ON gf.galaxy_id=gd.galaxy_id WHERE gd.discovery_id=$2
+                    UNION SELECT gf.follower_id FROM public.project_discovery pd JOIN public.galaxy_project gp ON gp.project_id=pd.project_id JOIN public.galaxy_follow gf ON gf.galaxy_id=gp.galaxy_id WHERE pd.discovery_id=$2
+                    UNION SELECT pf.follower_id FROM public.project_discovery pd JOIN public.project_follow pf ON pf.project_id=pd.project_id WHERE pd.discovery_id=$2
+                ) followers WHERE recipient_id<>$1`, [planetname, discoveryId]);
             await client.query('COMMIT');
 
             res.status(201).json({ message: 'Discovery shared successfully.', discovery: result.rows[0] });
@@ -136,6 +292,7 @@ const discoveryController = {
             if (/unsupported image format|input buffer contains|invalid image/i.test(error.message || '')) {
                 return res.status(400).json({ message: 'The selected photo could not be read.' });
             }
+            if (error.status) return res.status(error.status).json({ message: error.message });
             if (error.code === '23503') {
                 return res.status(400).json({ message: 'Your planet could not be found. Sign in again and retry.' });
             }
@@ -178,6 +335,8 @@ const discoveryController = {
                 return res.status(404).json({ message: 'Your discovery was not found.' });
             }
             previousImgId = existing.rows[0].img_id;
+            await syncDiscoveryProjects(client, discoveryId, req.user.unique_planetname, req.body.project_ids);
+            await syncDiscoveryGalaxies(client, discoveryId, req.user.unique_planetname, req.body.galaxy_selections);
 
             let updated;
             if (imageBuffer) {
@@ -212,6 +371,7 @@ const discoveryController = {
             if (client) await client.query('ROLLBACK').catch(() => {});
             if (newImagePath && fs.existsSync(newImagePath)) fs.unlinkSync(newImagePath);
             console.error('Error updating owned discovery:', error);
+            if (error.status) return res.status(error.status).json({ message: error.message });
             if (/unsupported image format|input buffer contains|invalid image/i.test(error.message || '')) {
                 return res.status(400).json({ message: 'The selected image could not be read.' });
             }
@@ -300,6 +460,7 @@ const discoveryController = {
         console.log("req.body:", req.body);
         console.log("req.file:", req.file);
 
+        let client;
         try {
             // Handle field naming variations sent from the frontend
             const discovery_id = req.body.discovery_id || req.body.discoveryid;
@@ -319,24 +480,41 @@ const discoveryController = {
                 RETURNING discovery_id AS discovery_id, planet_id AS planetname, caption AS caption, img_id;
             `;
 
-            const result = await query(insertSql, [parseInt(discovery_id, 10), planetname, caption]);
+            client = await pool.connect();
+            await client.query('BEGIN');
+            const result = await client.query(insertSql, [parseInt(discovery_id, 10), planetname, caption]);
             const createdDiscovery = result.rows[0];
 
             // Save the image buffer using the returned img_id
             saveUploadedImage(req.file.buffer, createdDiscovery.img_id);
+            await syncDiscoveryProjects(client, createdDiscovery.discovery_id, req.user.unique_planetname, req.body.project_ids);
+            await syncDiscoveryGalaxies(client, createdDiscovery.discovery_id, planetname, req.body.galaxy_selections);
+            await client.query(`INSERT INTO public.app_notification(recipient_id,actor_id,notification_type,discovery_id)
+                SELECT recipient_id,$1,'discovery_post',$2 FROM (
+                    SELECT follower_id AS recipient_id FROM public.planet_follow WHERE followed_id=$1
+                    UNION SELECT gf.follower_id FROM public.galaxy_discovery gd JOIN public.galaxy_follow gf ON gf.galaxy_id=gd.galaxy_id WHERE gd.discovery_id=$2
+                    UNION SELECT gf.follower_id FROM public.project_discovery pd JOIN public.galaxy_project gp ON gp.project_id=pd.project_id JOIN public.galaxy_follow gf ON gf.galaxy_id=gp.galaxy_id WHERE pd.discovery_id=$2
+                    UNION SELECT pf.follower_id FROM public.project_discovery pd JOIN public.project_follow pf ON pf.project_id=pd.project_id WHERE pd.discovery_id=$2
+                ) followers WHERE recipient_id<>$1`, [planetname, createdDiscovery.discovery_id]);
+            await client.query('COMMIT');
 
             res.status(201).json({ message: "Discovery created successfully", discovery: createdDiscovery });
 
         } catch (error) {
+            if (client) await client.query('ROLLBACK').catch(() => {});
+            if (error.status) return res.status(error.status).json({ message: error.message });
             if (error.code === '23505') { // PostgreSQL duplicate primary key / unique constraint error
                 return res.status(400).json({ message: "A discovery with this Discovery ID already exists." });
             }
             console.error("Error creating discovery:", error);
             res.status(500).json({ message: "Failed to create discovery in database" });
+        } finally {
+            if (client) client.release();
         }
     },
 
     updateDiscovery: async (req, res) => {
+        let client;
         try {
             const discovery_id = parseInt(req.params.id, 10);
             const { planetname, caption } = req.body;
@@ -356,9 +534,12 @@ const discoveryController = {
                 WHERE discovery_id = $3
                 RETURNING discovery_id AS discovery_id, planet_id AS planetname, caption AS caption, img_id;
             `;
-            const result = await query(updateSql, [planetname, caption, discovery_id]);
+            client = await pool.connect();
+            await client.query('BEGIN');
+            const result = await client.query(updateSql, [planetname, caption, discovery_id]);
 
             if (result.rows.length === 0) {
+                await client.query('ROLLBACK');
                 return res.status(404).json({ message: "Discovery not found" });
             }
 
@@ -368,11 +549,19 @@ const discoveryController = {
                 saveUploadedImage(req.file.buffer, targetImgId);
             }
 
+            await syncDiscoveryProjects(client, discovery_id, req.user.unique_planetname, req.body.project_ids);
+            await syncDiscoveryGalaxies(client, discovery_id, planetname, req.body.galaxy_selections);
+            await client.query('COMMIT');
+
             res.status(200).json({ message: "Discovery updated successfully", discovery: result.rows[0] });
 
         } catch (error) {
+            if (client) await client.query('ROLLBACK').catch(() => {});
+            if (error.status) return res.status(error.status).json({ message: error.message });
             console.error("Error updating discovery:", error);
             res.status(500).json({ message: "Failed to update discovery in database" });
+        } finally {
+            if (client) client.release();
         }
     },
 

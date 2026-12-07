@@ -4,10 +4,13 @@ exports.getProfile = async (req, res) => {
     try {
         const planetname = req.params.planetname;
         const planetResult = await query(
-            `SELECT unique_planetname, planet_name, user_icon
-             FROM public.planet
-             WHERE unique_planetname = $1`,
-            [planetname]
+            `SELECT p.unique_planetname, p.planet_name, p.user_icon,
+                    (SELECT count(*)::int FROM public.discovery d WHERE d.planet_id=p.unique_planetname) AS discovery_count,
+                    (SELECT count(*)::int FROM public.planet_follow f WHERE f.followed_id=p.unique_planetname) AS follower_count,
+                    (SELECT count(*)::int FROM public.planet_follow f WHERE f.follower_id=p.unique_planetname) AS following_count,
+                    EXISTS(SELECT 1 FROM public.planet_follow f WHERE f.follower_id=$2 AND f.followed_id=p.unique_planetname) AS is_following
+             FROM public.planet p WHERE p.unique_planetname = $1`,
+            [planetname, req.user.unique_planetname]
         );
         if (!planetResult.rows.length) {
             return res.status(404).json({ message: 'Planet not found.' });
@@ -23,10 +26,18 @@ exports.getProfile = async (req, res) => {
              ORDER BY d.discovery_id DESC`,
             [planetname, req.user.unique_planetname]
         );
+        const projectResult=await query(`SELECT DISTINCT p.project_id,p.title,p.icon_id,p.cover_id
+            FROM public.project p LEFT JOIN public.project_member pm ON pm.project_id=p.project_id
+            WHERE p.owner_id=$1 OR (pm.planet_id=$1 AND pm.status='accepted') ORDER BY p.project_id DESC`,[planetname]);
+        const galaxyResult=await query(`SELECT DISTINCT g.galaxy_id,g.name,g.icon_id
+            FROM public.galaxy g LEFT JOIN public.galaxy_member gm ON gm.galaxy_id=g.galaxy_id
+            WHERE g.is_public=TRUE AND (g.owner_id=$1 OR (gm.planet_id=$1 AND gm.status='accepted')) ORDER BY g.galaxy_id DESC`,[planetname]);
 
         res.json({
             planet: planetResult.rows[0],
-            discoveries: discoveryResult.rows
+            discoveries: discoveryResult.rows,
+            projects: projectResult.rows,
+            galaxies: galaxyResult.rows
         });
     } catch (error) {
         console.error('Could not load planet profile:', error);

@@ -1031,12 +1031,13 @@ tbody tr:hover {
 
     header,
     main {
-        width: calc(100% - 238px - 48px);
+        width: calc(100% - var(--sidebar-width, 238px) - 48px);
 
         max-width: 1100px;
 
-        margin-left: calc(238px + 24px) !important;
+        margin-left: calc(var(--sidebar-width, 238px) + 24px) !important;
         margin-right: 24px !important;
+        transition: width .32s cubic-bezier(.2,.75,.25,1), margin-left .32s cubic-bezier(.2,.75,.25,1);
     }
 
     header {
@@ -1059,10 +1060,11 @@ tbody tr:hover {
 
     header,
     main {
-        width: calc(100% - 238px - 32px);
+        width: calc(100% - var(--sidebar-width, 238px) - 32px);
 
-        margin-left: calc(238px + 16px) !important;
+        margin-left: calc(var(--sidebar-width, 238px) + 16px) !important;
         margin-right: 16px !important;
+        transition: width .32s cubic-bezier(.2,.75,.25,1), margin-left .32s cubic-bezier(.2,.75,.25,1);
     }
 
     .header-container {
@@ -1205,6 +1207,9 @@ tbody tr:hover {
 
     border-radius: 6px;
 }
+
+#adminProjectsLink[hidden] { display: none !important; }
+.self-account-label { color: var(--text-muted); font-size: 11px; white-space: nowrap; }
 
 
 /* ==================================================

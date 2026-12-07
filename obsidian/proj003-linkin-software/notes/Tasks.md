@@ -1,0 +1,1 @@
+1. Dar lock no campo unique username 

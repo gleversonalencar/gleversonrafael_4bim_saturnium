@@ -7,6 +7,14 @@ document.addEventListener("DOMContentLoaded", () => {
         `${window.SATURNIUM_API_ORIGIN}/images/default-avatar.jpg`;
 
     const discoveriesFeed = document.getElementById("discoveriesFeed");
+    let discoveryOffset = 0, discoveryLoading = false, discoveryHasMore = true;
+    const savedCycle = Number(localStorage.getItem('saturnium-feed-cycle') || '0');
+    const discoveryCycle = Number.isInteger(savedCycle) ? ((savedCycle % 4) + 4) % 4 : 0;
+    localStorage.setItem('saturnium-feed-cycle', String((discoveryCycle + 1) % 4));
+    const randomFeedSeed = `${Date.now()}-${Math.random()}`;
+    const discoverySentinel = document.createElement('div');
+    discoverySentinel.className = 'universe-feed-sentinel';
+    const discoveryObserver = new IntersectionObserver(entries => { if (entries.some(entry => entry.isIntersecting)) fetchAndRenderDiscoveries(false); }, { rootMargin: '420px' });
 
     init();
 
@@ -17,33 +25,53 @@ document.addEventListener("DOMContentLoaded", () => {
     window.addEventListener('saturnium:discovery-shared', fetchAndRenderDiscoveries);
     window.addEventListener('saturnium:discovery-updated', fetchAndRenderDiscoveries);
 
-    async function fetchAndRenderDiscoveries() {
+    async function fetchAndRenderDiscoveries(reset = true) {
+        if (discoveryLoading || (!reset && !discoveryHasMore)) return;
+        if (reset) { discoveryOffset = 0; discoveryHasMore = true; discoveryObserver.disconnect(); discoveriesFeed.replaceChildren(); }
+        discoveryLoading = true;
         try {
-            const response = await window.saturniumFetch(API_DISCOVERIES_URL);
+            const response = await window.saturniumFetch(`${API_DISCOVERIES_URL}?limit=10&offset=${discoveryOffset}`);
 
             if (!response.ok) {
                 throw new Error("Failed to load discoveries");
             }
 
             const discoveries = await response.json();
-
-            renderDiscoveries(discoveries);
+            renderDiscoveries(orderDiscoveries(discoveries), discoveryOffset > 0);
+            discoveryOffset += discoveries.length;
+            discoveryHasMore = discoveries.length === 10;
+            if (discoveryHasMore) { discoveriesFeed.append(discoverySentinel); discoveryObserver.observe(discoverySentinel); }
 
         } catch (error) {
-
-            console.error(error);
 
             if (discoveriesFeed) {
                 discoveriesFeed.innerHTML = `
                     <p class="feed-message">
-                        Failed to load feed. Please try again later.
+                        ${error?.name === 'SaturniumConnectionError' ? 'Saturnium is not reachable. Start the backend with npm start, then reload this page.' : 'Failed to load feed. Please try again later.'}
                     </p>
                 `;
             }
-        }
+            console.error(error);
+        } finally { discoveryLoading = false; }
     }
 
-    function renderDiscoveries(discoveries) {
+    function orderDiscoveries(items) {
+        const rows = [...items];
+        const score = item => discoveryCycle === 0
+            ? (item.is_following ? 1000000 : 0) + Number(item.incentive_reach_score || 0)
+            : discoveryCycle === 1 ? (item.is_following ? 1000000 : 0) + Number(item.incentive_count || 0)
+            : (item.is_following ? 1000000 : 0) + Number(item.follower_count || 0);
+        if (discoveryCycle === 3) return rows.sort((a,b) => stableRandomKey(a.discovery_id)-stableRandomKey(b.discovery_id));
+        return rows.sort((a,b) => score(b)-score(a) || Number(b.discovery_id)-Number(a.discovery_id));
+    }
+
+    function stableRandomKey(id) {
+        let hash = 2166136261;
+        for (const char of `${randomFeedSeed}:${id}`) hash = Math.imul(hash ^ char.charCodeAt(0), 16777619);
+        return hash >>> 0;
+    }
+
+    function renderDiscoveries(discoveries, append = false) {
 
         if (!discoveriesFeed) {
             return;
@@ -51,7 +79,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (!discoveries || discoveries.length === 0) {
 
-            discoveriesFeed.innerHTML = `
+            if (!append) discoveriesFeed.innerHTML = `
                 <p class="feed-message">
                     No discoveries available right now.
                 </p>
@@ -101,8 +129,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
                     <div class="discovery-image-container">
 
-                        <img role="button" tabindex="0" aria-label="View comments"
+                        <img
                             src="${imageUrl}"
+                            loading="lazy"
+                            decoding="async"
                             alt="Discovery image"
                             class="discovery-image"
                             onerror="
@@ -129,7 +159,8 @@ document.addEventListener("DOMContentLoaded", () => {
             `;
         }
 
-        discoveriesFeed.innerHTML = feedHTML;
+        if (append) discoveriesFeed.insertAdjacentHTML('beforeend', feedHTML);
+        else discoveriesFeed.innerHTML = feedHTML;
     }
 
     function escapeHTML(str) {

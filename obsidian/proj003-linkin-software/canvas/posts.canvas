@@ -1,0 +1,23 @@
+{
+	"nodes":[
+		{"id":"6c3074f6350575c0","type":"text","text":"<h1> Posts </h1> ","x":-245,"y":-51,"width":250,"height":91,"color":"6"},
+		{"id":"86e68def76e2aee9","type":"text","text":"Create button","x":-569,"y":-315,"width":250,"height":60},
+		{"id":"48fe7a431c7507f4","type":"text","text":"View","x":110,"y":-315,"width":250,"height":60},
+		{"id":"4fd7c3fd8504a547","type":"file","file":"proj003-linkin-software/references/view-step-1.png","x":233,"y":-127,"width":399,"height":198},
+		{"id":"d1020b0db16dac79","type":"file","file":"proj003-linkin-software/references/create-step-1.png","x":-1040,"y":-315,"width":400,"height":311},
+		{"id":"a7f0719c21b0a2a9","type":"file","file":"proj003-linkin-software/references/create-step-2.png","x":-1040,"y":44,"width":400,"height":420},
+		{"id":"f15d0f8a45523753","type":"file","file":"proj003-linkin-software/references/create-step-3.png","x":-1033,"y":540,"width":387,"height":280},
+		{"id":"c0c3de5bb5aac3eb","type":"file","file":"proj003-linkin-software/references/create-step-4.png","x":-1028,"y":880,"width":376,"height":400},
+		{"id":"35963b714408e129","type":"text","text":"[[linkin-mindmap.canvas]]","x":-245,"y":41,"width":250,"height":60},
+		{"id":"8892afedfa2eb00b","type":"file","file":"proj003-linkin-software/references/view-step-2.png","x":233,"y":120,"width":399,"height":229}
+	],
+	"edges":[
+		{"id":"a6c1b091bc69649a","fromNode":"6c3074f6350575c0","fromSide":"top","toNode":"86e68def76e2aee9","toSide":"right"},
+		{"id":"1721a5fede8aa146","fromNode":"6c3074f6350575c0","fromSide":"top","toNode":"48fe7a431c7507f4","toSide":"left"},
+		{"id":"77fe41b7f231e638","fromNode":"48fe7a431c7507f4","fromSide":"bottom","toNode":"4fd7c3fd8504a547","toSide":"top"},
+		{"id":"79f10084610b6877","fromNode":"4fd7c3fd8504a547","fromSide":"bottom","toNode":"8892afedfa2eb00b","toSide":"top"},
+		{"id":"f2b3b0cef3435792","fromNode":"d1020b0db16dac79","fromSide":"bottom","toNode":"a7f0719c21b0a2a9","toSide":"top","toEnd":"none"},
+		{"id":"15ac1cca07d7e536","fromNode":"d1020b0db16dac79","fromSide":"right","toNode":"86e68def76e2aee9","toSide":"left","toEnd":"none"},
+		{"id":"fec5abc627fe9929","fromNode":"a7f0719c21b0a2a9","fromSide":"bottom","toNode":"f15d0f8a45523753","toSide":"top","toEnd":"none"}
+	]
+}

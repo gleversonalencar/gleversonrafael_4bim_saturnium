@@ -1,0 +1,34 @@
+{
+	"nodes":[
+		{"id":"6a54a01e666f2095","x":-1034,"y":-11,"width":250,"height":60,"type":"text","text":""},
+		{"id":"039e301310c4334a","type":"text","text":"Fix JS and rename elements","x":660,"y":-310,"width":250,"height":60,"color":"3"},
+		{"id":"d9570369a077ca19","type":"text","text":"Current pages","x":-540,"y":-222,"width":250,"height":60},
+		{"id":"17fffc6c0335e167","type":"text","text":"account -> planets","x":260,"y":320,"width":250,"height":60,"color":"3"},
+		{"id":"4a61ec9088ac5247","type":"text","text":"[[saturnium-account]]","x":260,"y":378,"width":250,"height":60},
+		{"id":"bb9a9cc5e28ce64e","type":"text","text":"Match colors with discoveries","x":660,"y":260,"width":250,"height":60,"color":"3"},
+		{"id":"e8b42c9f15f4483e","type":"text","text":"menu","x":260,"y":-280,"width":250,"height":60,"color":"3"},
+		{"id":"49fb43b31ec30e08","type":"text","text":"[[saturnium-menu]]","x":260,"y":-220,"width":250,"height":60},
+		{"id":"6eb55cefb1cdcc34","type":"text","text":"post -> discoveries","x":260,"y":-90,"width":250,"height":60,"color":"3"},
+		{"id":"02a11d2a1680ad96","type":"text","text":"[[saturnium-post]]","x":260,"y":-30,"width":250,"height":60},
+		{"id":"8773e4d143b71ef2","type":"text","text":"home -> universe","x":260,"y":-470,"width":250,"height":60,"color":"3"},
+		{"id":"06b982ea0987b2c7","type":"text","text":"[[saturnium-home]]","x":260,"y":-412,"width":250,"height":60},
+		{"id":"e867621fa81c17c1","type":"text","text":"User being able to edit himself","x":-310,"y":276,"width":250,"height":60},
+		{"id":"5176ee5bd14f5f90","type":"text","text":"Fix","x":-508,"y":57,"width":250,"height":60},
+		{"id":"e258094019548f28","type":"text","text":"Documentação","x":-686,"y":269,"width":250,"height":60}
+	],
+	"edges":[
+		{"id":"a492fabe04dc1308","fromNode":"8773e4d143b71ef2","fromSide":"right","toNode":"039e301310c4334a","toSide":"left","toEnd":"none"},
+		{"id":"0b8afefd5e4f392d","fromNode":"d9570369a077ca19","fromSide":"right","toNode":"e8b42c9f15f4483e","toSide":"left","toEnd":"none"},
+		{"id":"9b5a6de9ca991612","fromNode":"d9570369a077ca19","fromSide":"right","toNode":"8773e4d143b71ef2","toSide":"left","toEnd":"none"},
+		{"id":"12147468622af7a7","fromNode":"e8b42c9f15f4483e","fromSide":"right","toNode":"039e301310c4334a","toSide":"left","toEnd":"none"},
+		{"id":"cfea59738b5a1c5d","fromNode":"d9570369a077ca19","fromSide":"right","toNode":"6eb55cefb1cdcc34","toSide":"left","toEnd":"none"},
+		{"id":"eeb73e4cc8128ee3","fromNode":"6eb55cefb1cdcc34","fromSide":"right","toNode":"039e301310c4334a","toSide":"left","toEnd":"none"},
+		{"id":"0ed5af73b660bf0b","fromNode":"d9570369a077ca19","fromSide":"right","toNode":"17fffc6c0335e167","toSide":"top","toEnd":"none"},
+		{"id":"937491ce837e91ec","fromNode":"17fffc6c0335e167","fromSide":"right","toNode":"bb9a9cc5e28ce64e","toSide":"left","toEnd":"none"},
+		{"id":"0a21dc63678aa734","fromNode":"6eb55cefb1cdcc34","fromSide":"right","toNode":"bb9a9cc5e28ce64e","toSide":"left","toEnd":"none"},
+		{"id":"09539f9109f95f2e","fromNode":"17fffc6c0335e167","fromSide":"right","toNode":"039e301310c4334a","toSide":"bottom","toEnd":"none"},
+		{"id":"8e2b4e69154cad04","fromNode":"d9570369a077ca19","fromSide":"bottom","toNode":"5176ee5bd14f5f90","toSide":"top"},
+		{"id":"7f24a30aabde1b06","fromNode":"5176ee5bd14f5f90","fromSide":"bottom","toNode":"e867621fa81c17c1","toSide":"top"},
+		{"id":"e703510822340c88","fromNode":"e258094019548f28","fromSide":"top","toNode":"5176ee5bd14f5f90","toSide":"bottom"}
+	]
+}
