@@ -19,6 +19,7 @@ const editUpload = multer({
 });
 
 router.get("/planets/search", requirePermission("canManageDiscoveries"), discoveryController.searchPlanets);
+router.get("/planets/:planetname/associations", requirePermission("canManageDiscoveries"), discoveryController.searchAssociations);
 
 router.get("/", requireAuth, discoveryController.getAllDiscoveries);
 router.post("/share", requireAuth, shareUpload.single("image"), discoveryController.shareDiscovery);

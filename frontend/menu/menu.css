@@ -190,15 +190,11 @@
 .share-author-row { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
 .share-author-avatar { width: 36px; height: 36px; flex: 0 0 36px; border-radius: 50%; background-color: #16213F; background-position: center; background-size: cover; }
 .share-author-name { min-width: 0; overflow: hidden; color: #FFFFFF; font-size: 14px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
-.share-caption-panel textarea {
-  width: 100%; min-height: 170px; flex: 1; resize: none; padding: 4px 0;
-  border: 0; outline: none; background: transparent; color: #FFFFFF;
-  font: 400 15px/1.55 "Roboto", sans-serif; text-align: left !important; text-indent: 0; direction: ltr; white-space: pre-wrap;
-  overflow-wrap: anywhere; word-break: break-word; overflow-x: hidden; overflow-y: auto;
-}
-.share-caption-panel textarea::placeholder { color: #AEB7D0; }
-#share-caption-input,#share-caption-input:focus,#share-caption-input:focus-visible{outline:none!important;box-shadow:none!important;border:0!important;filter:none!important;transform:none!important;text-align:left!important;text-indent:0!important;direction:ltr!important;clip-path:none!important;mask:none!important;-webkit-mask:none!important}
-.share-caption-footer { padding: 8px 0 12px; color: #AEB7D0; font-size: 12px; text-align: right; }
+.share-caption-editor { min-width: 0; min-height: 153px; height: 153px; flex: 0 0 153px; display: flex; flex-direction: column; overflow: hidden; border: 0; border-radius: 0; background: transparent; }
+#share-caption-input { all: unset; box-sizing: border-box; appearance: none; display: block; width: 100%; min-width: 0; min-height: 0; flex: 1 1 auto; margin: 0; padding: 12px 14px; resize: none; cursor: text; border: 0; border-radius: 0; outline: 0; box-shadow: none; background: transparent; color: #F7F5FF; font: 400 15px/1.55 "Roboto", sans-serif; letter-spacing: normal; text-align: left; text-indent: 0; text-transform: none; white-space: pre-wrap; overflow-wrap: anywhere; word-break: normal; overflow-x: hidden; overflow-y: auto; transition: none; animation: none; transform: none; }
+#share-caption-input:hover, #share-caption-input:focus, #share-caption-input:focus-visible { outline: 0; box-shadow: none; filter: none; transition: none; animation: none; transform: none; }
+#share-caption-input::placeholder { color: #AEB7D0; opacity: 1; }
+.share-caption-footer { flex: none; padding: 7px 12px 9px; border: 0; background: transparent; color: #AEB7D0; font-size: 12px; line-height: 16px; text-align: right; }
 .share-action-row { display: flex; gap: 10px; justify-content: flex-end; margin-top: auto; padding-top: 8px; }
 .share-action-row button { min-width: 84px; }
 .share-done-step { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; text-align: center; }
@@ -246,7 +242,7 @@ dialog[open]{opacity:1;transform:translateY(0) scale(1)}
   .share-caption-step { grid-template-columns: 1fr; grid-template-rows: minmax(150px, 42%) minmax(0, 1fr); }
   .share-caption-panel { padding: 14px; }
   .share-author-row { margin-bottom: 8px; }
-  .share-caption-panel textarea { min-height: 68px; }
+  .share-caption-editor { min-height: 106px; height: 106px; flex-basis: 106px; }
 }
 
 /* Smooth desktop collapse state; page layouts read the same width variable. */

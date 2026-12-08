@@ -13,6 +13,7 @@ const images = multer({
 router.get('/', requireAuth, projects.list);
 router.get('/mine', requireAuth, projects.mine);
 router.get('/admin/all', requirePermission('canManageProjects'), projects.adminList);
+router.get('/admin/planets/:planetname/galaxies', requirePermission('canManageProjects'), projects.adminGalaxyOptions);
 router.post('/admin/all', requirePermission('canManageProjects'), images, projects.adminCreate);
 router.put('/admin/:id', requirePermission('canManageProjects'), images, projects.adminUpdate);
 router.delete('/admin/:id', requirePermission('canManageProjects'), projects.adminDelete);

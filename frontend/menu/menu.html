@@ -156,7 +156,10 @@
                     <span class="share-author-name" id="share-author-name"></span>
                 </div>
                 <label class="visually-hidden" for="share-caption-input">Add a caption</label>
-                <textarea id="share-caption-input" maxlength="2200" wrap="soft" placeholder="Add a caption..."></textarea>
+                <div class="share-caption-editor">
+                    <textarea id="share-caption-input" maxlength="2200" rows="5" wrap="soft" dir="auto" spellcheck="true" autocapitalize="sentences" enterkeyhint="enter" aria-describedby="share-caption-count" placeholder="Add a caption..."></textarea>
+                    <div class="share-caption-footer"><span id="share-caption-count">0/2,200</span></div>
+                </div>
                 <label class="share-project-field">Projects
                     <div class="project-picker" id="share-project-picker"></div>
                 </label>
@@ -164,7 +167,6 @@
                     <p class="project-association-help">Choose a galaxy you belong to, and optionally one of its systems.</p>
                     <div class="galaxy-picker" id="share-galaxy-picker"></div>
                 </label>
-                <div class="share-caption-footer"><span id="share-caption-count">0/2,200</span></div>
                 <p class="share-modal-message" id="share-caption-message" role="status" aria-live="polite"></p>
                 <div class="share-action-row">
                     <button class="share-cancel-button" id="share-cancel-button" type="button">Cancel</button>

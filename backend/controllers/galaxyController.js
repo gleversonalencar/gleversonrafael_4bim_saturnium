@@ -188,6 +188,9 @@ exports.adminUpdate = async (req, res) => {
             WHERE galaxy_id=$8 RETURNING galaxy_id`, [owner,name,description,country,region,city,req.body.is_public === true || req.body.is_public === 'true',id]);
         if (!result.rows.length) return res.status(404).json({ message: 'Galaxy not found.' });
         await query(`INSERT INTO public.galaxy_member(galaxy_id,planet_id,status) VALUES($1,$2,'accepted') ON CONFLICT(galaxy_id,planet_id) DO UPDATE SET status='accepted'`, [id,owner]);
+        const icon = await saveGalaxyImage(req.files?.icon?.[0], id, 'icon');
+        const cover = await saveGalaxyImage(req.files?.cover?.[0], id, 'cover');
+        if (icon || cover) await query('UPDATE public.galaxy SET icon_id=COALESCE($2,icon_id),cover_id=COALESCE($3,cover_id) WHERE galaxy_id=$1', [id,icon,cover]);
         res.json({ message: 'Galaxy updated.' });
     } catch (error) {
         if (error.code === '23503') return res.status(404).json({ message: 'Owner planet not found.' });

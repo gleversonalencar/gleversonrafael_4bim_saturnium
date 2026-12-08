@@ -1,7 +1,7 @@
 (() => {
   const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, character => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[character]));
 
-  window.bindGalaxyPicker = async (root, initialSelections = []) => {
+  window.bindGalaxyPicker = async (root, initialSelections = [], pickerOptions = {}) => {
     const selected = new Map();
     const catalog = new Map();
     root.innerHTML = '<div class="galaxy-picker-chips" aria-live="polite"></div><input class="galaxy-picker-input" type="search" autocomplete="off" placeholder="Search galaxies you belong to…" aria-label="Search galaxies you belong to"><div class="galaxy-picker-results" role="listbox" hidden></div><p class="galaxy-picker-message" role="status"></p>';
@@ -10,6 +10,9 @@
     const results = root.querySelector('.galaxy-picker-results');
     const message = root.querySelector('.galaxy-picker-message');
     let timer;
+    let planetname = '';
+    const customEndpoint = typeof pickerOptions.endpoint === 'function';
+    const associationsUrl = (planet, query = '') => `${customEndpoint ? pickerOptions.endpoint(planet) : '/galaxies/eligible'}${query ? `?q=${encodeURIComponent(query)}` : ''}`;
 
     const renderChips = () => {
       chips.replaceChildren();
@@ -30,7 +33,8 @@
 
     async function search() {
       try {
-        const response = await window.saturniumFetch(`/galaxies/eligible?q=${encodeURIComponent(input.value.trim())}`);
+        if (customEndpoint && !planetname) { results.hidden = true; return; }
+        const response = await window.saturniumFetch(associationsUrl(planetname,input.value.trim()));
         const data = await response.json();
         if (!response.ok) throw new Error(data.message || 'Could not search galaxies.');
         results.replaceChildren();
@@ -50,14 +54,15 @@
     input.addEventListener('input', () => { clearTimeout(timer); timer=setTimeout(search,180); });
     input.addEventListener('focus', () => { if (input.value.trim()) search(); });
     root.addEventListener('focusout', () => setTimeout(() => { if (!root.contains(document.activeElement)) results.hidden=true; },0));
-    try {
-      const response=await window.saturniumFetch('/galaxies/eligible');
-      if (response.ok) (await response.json()).galaxies.forEach(galaxy=>catalog.set(Number(galaxy.galaxy_id),galaxy));
-      initialSelections.forEach(item=>selected.set(Number(item.galaxy_id),{galaxy_id:Number(item.galaxy_id),system_id:item.system_id ? Number(item.system_id) : null}));
-      renderChips();
-    } catch { message.textContent='Galaxy options are unavailable right now.'; }
+    if (!customEndpoint) {
+      try { const response=await window.saturniumFetch('/galaxies/eligible'); if(response.ok)(await response.json()).galaxies.forEach(galaxy=>catalog.set(Number(galaxy.galaxy_id),galaxy)); }
+      catch { message.textContent='Galaxy options are unavailable right now.'; }
+    }
+    initialSelections.forEach(item=>selected.set(Number(item.galaxy_id),{galaxy_id:Number(item.galaxy_id),system_id:item.system_id ? Number(item.system_id) : null}));
+    renderChips();
     return {
       getSelections:()=>[...selected.values()],
+      setPlanet:async value=>{planetname=String(value||'').trim();selected.clear();catalog.clear();input.value='';results.hidden=true;renderChips();if(customEndpoint&&planetname){const response=await window.saturniumFetch(associationsUrl(planetname));if(response.ok)(await response.json()).galaxies.forEach(galaxy=>catalog.set(Number(galaxy.galaxy_id),galaxy));}},
       setSelections:selections=>{selected.clear();(selections||[]).forEach(item=>selected.set(Number(item.galaxy_id),{galaxy_id:Number(item.galaxy_id),system_id:item.system_id?Number(item.system_id):null}));renderChips();},
       clear:()=>{selected.clear();input.value='';results.hidden=true;renderChips();},
       setDisabled:disabled=>{input.disabled=disabled;root.querySelectorAll('button,select').forEach(control=>control.disabled=disabled);root.classList.toggle('is-disabled',disabled);}

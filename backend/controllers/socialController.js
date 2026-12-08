@@ -46,6 +46,7 @@ exports.likeDiscovery = async (req, res) => {
     try {
         const owner = await query('SELECT planet_id FROM public.discovery WHERE discovery_id=$1', [id]);
         if (!owner.rows.length) return res.status(404).json({message:'Discovery not found.'});
+        if (owner.rows[0].planet_id === name(req)) return res.status(403).json({message:'You cannot incentivize your own discovery.'});
         const removed = await query('DELETE FROM public.discovery_like WHERE discovery_id=$1 AND planet_id=$2 RETURNING discovery_id', [id,name(req)]);
         const liked = !removed.rows.length;
         if (liked) {
@@ -132,7 +133,7 @@ exports.deleteNotification = async(req,res)=>{
 exports.conversations = async(req,res)=>{
     try{
         const result=await query(`SELECT c.conversation_id,p.unique_planetname,p.planet_name,p.user_icon,
-            (SELECT message_text FROM public.direct_message m WHERE m.conversation_id=c.conversation_id ORDER BY m.created_at DESC LIMIT 1) AS last_message,
+            (SELECT CASE WHEN m.deleted_at IS NOT NULL THEN 'Essa mensagem foi excluída' ELSE m.message_text END FROM public.direct_message m WHERE m.conversation_id=c.conversation_id ORDER BY m.created_at DESC LIMIT 1) AS last_message,
             (SELECT created_at FROM public.direct_message m WHERE m.conversation_id=c.conversation_id ORDER BY m.created_at DESC LIMIT 1) AS last_at
             FROM public.direct_conversation c JOIN public.direct_conversation_member mine ON mine.conversation_id=c.conversation_id AND mine.planet_id=$1
             JOIN public.direct_conversation_member other ON other.conversation_id=c.conversation_id AND other.planet_id<>$1
@@ -159,8 +160,8 @@ exports.openConversation=async(req,res)=>{
     }catch(error){await client.query('ROLLBACK').catch(()=>{});console.error('Open conversation failed:',error);res.status(500).json({message:'Could not open conversation.'});}finally{client.release();}
 };
 
-exports.editMessage=async(req,res)=>{const id=Number(req.params.id),text=String(req.body.message_text||'').trim();if(!Number.isSafeInteger(id)||!text||text.length>2000)return res.status(400).json({message:'Enter a message of 1–2,000 characters.'});try{const r=await query('UPDATE public.direct_message SET message_text=$1,edited_at=NOW() WHERE message_id=$2 AND planet_id=$3 RETURNING message_id,message_text,created_at,edited_at',[text,id,name(req)]);if(!r.rows.length)return res.status(404).json({message:'Message not found.'});res.json({message:r.rows[0]});}catch(e){res.status(500).json({message:'Could not edit message.'});}};
-exports.deleteMessage=async(req,res)=>{const id=Number(req.params.id);try{const r=await query('DELETE FROM public.direct_message WHERE message_id=$1 AND planet_id=$2 RETURNING message_id',[id,name(req)]);if(!r.rows.length)return res.status(404).json({message:'Message not found.'});res.json({ok:true});}catch(e){res.status(500).json({message:'Could not delete message.'});}};
+exports.editMessage=async(req,res)=>{const id=Number(req.params.id),text=String(req.body.message_text||'').trim();if(!Number.isSafeInteger(id)||!text||text.length>2000)return res.status(400).json({message:'Enter a message of 1–2,000 characters.'});try{const r=await query('UPDATE public.direct_message SET message_text=$1,edited_at=NOW() WHERE message_id=$2 AND planet_id=$3 AND deleted_at IS NULL RETURNING message_id,message_text,created_at,edited_at',[text,id,name(req)]);if(!r.rows.length)return res.status(404).json({message:'Message not found.'});res.json({message:r.rows[0]});}catch(e){res.status(500).json({message:'Could not edit message.'});}};
+exports.deleteMessage=async(req,res)=>{const id=Number(req.params.id);if(!Number.isSafeInteger(id)||id<1)return res.status(400).json({message:'Invalid message.'});try{const r=await query("UPDATE public.direct_message SET deleted_at=NOW() WHERE message_id=$1 AND planet_id=$2 AND deleted_at IS NULL RETURNING message_id",[id,name(req)]);if(!r.rows.length)return res.status(404).json({message:'Message not found.'});res.json({ok:true});}catch(e){res.status(500).json({message:'Could not remove message.'});}};
 exports.contribute = async (req, res) => {
     const id = Number(req.params.id);
     const amount = Math.round(Number(req.body.amount) * 100) / 100;
@@ -175,6 +176,7 @@ exports.contribute = async (req, res) => {
         const discovery = await client.query('SELECT planet_id FROM public.discovery WHERE discovery_id=$1 FOR SHARE', [id]);
         if (!discovery.rows.length) { await client.query('ROLLBACK'); return res.status(404).json({ message: 'Discovery not found.' }); }
         const donor = name(req), recipient = discovery.rows[0].planet_id;
+        if (donor === recipient) { await client.query('ROLLBACK'); return res.status(403).json({ message: 'You cannot contribute to your own discovery.' }); }
         const contribution = await client.query(
             'INSERT INTO public.discovery_contribution(discovery_id,contributor_id,recipient_id,amount,message_text) VALUES($1,$2,$3,$4,$5) RETURNING contribution_id',
             [id, donor, recipient, amount, message]
@@ -192,7 +194,7 @@ exports.contribute = async (req, res) => {
 };
 exports.messages=async(req,res)=>{
     const id=Number(req.params.id);if(!Number.isSafeInteger(id)||id<1)return res.status(400).json({message:'Invalid conversation.'});
-    try{const member=await query('SELECT 1 FROM public.direct_conversation_member WHERE conversation_id=$1 AND planet_id=$2',[id,name(req)]);if(!member.rows.length)return res.status(404).json({message:'Conversation not found.'});const result=await query(`SELECT m.message_id,m.message_text,m.created_at,m.planet_id AS sender_id,p.planet_name FROM public.direct_message m JOIN public.planet p ON p.unique_planetname=m.planet_id WHERE m.conversation_id=$1 ORDER BY m.created_at ASC LIMIT 200`,[id]);res.json({messages:result.rows});}
+    try{const member=await query('SELECT 1 FROM public.direct_conversation_member WHERE conversation_id=$1 AND planet_id=$2',[id,name(req)]);if(!member.rows.length)return res.status(404).json({message:'Conversation not found.'});const result=await query(`SELECT m.message_id,CASE WHEN m.deleted_at IS NOT NULL THEN 'Essa mensagem foi excluída' ELSE m.message_text END AS message_text,(m.deleted_at IS NOT NULL) AS is_deleted,m.created_at,m.planet_id AS sender_id,p.planet_name FROM public.direct_message m JOIN public.planet p ON p.unique_planetname=m.planet_id WHERE m.conversation_id=$1 ORDER BY m.created_at ASC LIMIT 200`,[id]);res.json({messages:result.rows});}
     catch(error){console.error('Message fetch failed:',error);res.status(500).json({message:'Could not load messages.'});}
 };
 exports.sendMessage=async(req,res)=>{

@@ -1,7 +1,7 @@
 (() => {
   const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 
-  window.bindProjectPicker = async (root, initialIds = []) => {
+  window.bindProjectPicker = async (root, initialIds = [], pickerOptions = {}) => {
     const selected = new Set(initialIds.map(Number));
     const knownProjects = new Map();
     root.innerHTML = '<div class="project-picker-chips" aria-live="polite"></div><input class="project-picker-input" type="search" autocomplete="off" placeholder="Search your projects…" aria-label="Search projects you belong to"><div class="project-picker-results" role="listbox" hidden></div><p class="project-picker-message" role="status"></p>';
@@ -10,6 +10,11 @@
     const results = root.querySelector('.project-picker-results');
     const message = root.querySelector('.project-picker-message');
     let timer;
+    let planetname = '';
+    const customEndpoint = typeof pickerOptions.endpoint === 'function';
+    const projectsUrl = (term = '') => customEndpoint
+      ? `${pickerOptions.endpoint(planetname)}${term ? `?q=${encodeURIComponent(term)}` : ''}`
+      : `/projects/mine${term ? `?q=${encodeURIComponent(term)}` : ''}`;
 
     const renderChips = () => {
       chips.innerHTML = '';
@@ -27,7 +32,8 @@
     async function search() {
       const term = input.value.trim();
       try {
-        const response = await window.saturniumFetch(`/projects/mine?q=${encodeURIComponent(term)}`);
+        if (customEndpoint && !planetname) { results.hidden = true; return; }
+        const response = await window.saturniumFetch(projectsUrl(term));
         const data = await response.json();
         if (!response.ok) throw new Error(data.message || 'Could not search your projects.');
         results.innerHTML = '';
@@ -48,15 +54,17 @@
     input.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(search, 180); });
     input.addEventListener('focus', () => { if (input.value.trim()) search(); });
     root.addEventListener('focusout', () => setTimeout(() => { if (!root.contains(document.activeElement)) results.hidden = true; }, 0));
-    const initialResponse = await window.saturniumFetch('/projects/mine');
-    if (initialResponse.ok) {
-      const data = await initialResponse.json();
-      data.projects.forEach(project => knownProjects.set(Number(project.project_id), project));
-      renderChips();
+    if (!customEndpoint) {
+      try {
+        const response = await window.saturniumFetch('/projects/mine');
+        if (response.ok) (await response.json()).projects.forEach(project => knownProjects.set(Number(project.project_id), project));
+        renderChips();
+      } catch (error) { message.textContent = error.message || 'Could not load your projects.'; }
     }
     return {
       getSelectedIds: () => [...selected],
       setSelectedIds: ids => { selected.clear(); ids.map(Number).forEach(id => selected.add(id)); renderChips(); },
+      setPlanet: async value => { planetname = String(value || '').trim(); selected.clear(); knownProjects.clear(); input.value = ''; results.hidden = true; renderChips(); if (customEndpoint && planetname) { const response = await window.saturniumFetch(projectsUrl()); if (response.ok) (await response.json()).projects.forEach(project => knownProjects.set(Number(project.project_id), project)); renderChips(); } },
       clear: () => { selected.clear(); renderChips(); input.value = ''; results.hidden = true; },
       setDisabled: disabled => { input.disabled = disabled; root.querySelectorAll('.project-picker-chip button').forEach(button => { button.disabled = disabled; }); root.classList.toggle('is-disabled', disabled); },
       search

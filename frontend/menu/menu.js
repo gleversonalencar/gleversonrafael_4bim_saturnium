@@ -189,8 +189,6 @@ async function bindSharePopup(planet) {
     const dropzone = document.getElementById('share-dropzone');
     const preview = document.getElementById('share-image-preview');
     const captionInput = document.getElementById('share-caption-input');
-    captionInput.style.setProperty('text-align', 'left', 'important');
-    captionInput.style.setProperty('direction', 'ltr', 'important');
     const captionCount = document.getElementById('share-caption-count');
     const submitButton = document.getElementById('share-submit-button');
     const selectMessage = document.getElementById('share-select-message');
@@ -216,6 +214,7 @@ async function bindSharePopup(planet) {
         selectedImage = null;
         fileInput.value = '';
         captionInput.value = '';
+        captionInput.scrollTop = 0;
         projectPicker.clear();
         galaxyPicker.clear();
         captionCount.textContent = '0/2,200';

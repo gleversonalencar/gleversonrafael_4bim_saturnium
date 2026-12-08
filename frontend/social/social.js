@@ -16,6 +16,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     let activeConversation = null;
     let renderedMessageIds = null;
     let refreshing = false;
+    let pendingRemoveMessageId = null;
+    const removeDialog = $('#message-remove-dialog');
+    const removeStatus = $('#message-remove-status');
+    const removeButton = removeDialog.querySelector('[data-confirm-remove]');
 
     async function loadConversations(selectedId) {
         const data = await api('/social/conversations');
@@ -30,19 +34,20 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
     }
 
-    async function refreshActiveMessages() {
+    async function refreshActiveMessages(force = false) {
         if (!activeConversation) return;
         const data = await api(`/social/conversations/${activeConversation}/messages`);
         const messages = data.messages || [];
-        const messageIds = messages.map(message => message.message_id).join(',');
+        const messageIds = JSON.stringify(messages.map(message => [message.message_id, message.message_text, Boolean(message.is_deleted)]));
+        if (!force && $('#message-list').querySelector('.message-inline-editor')) return;
         if (messageIds === renderedMessageIds) return;
         const list = $('#message-list');
         const wasNearBottom = list.scrollHeight - list.clientHeight - list.scrollTop < 100;
-        list.innerHTML = messages.map(message => `
-            <article class="message-bubble ${message.sender_id === window.currentPlanetName ? 'mine' : ''}">
-                ${escapeHtml(message.message_text)}
-                <small>${new Date(message.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</small>
-            </article>`).join('') || '<p class="chat-empty">Start the conversation by sending a message.</p>';
+        list.innerHTML = messages.map(message => {
+            const mine = message.sender_id === window.currentPlanetName;
+            const deleted = Boolean(message.is_deleted);
+            return `<article class="message-bubble ${mine ? 'mine' : ''} ${deleted ? 'deleted' : ''}" data-message-id="${message.message_id}"><span class="message-content">${escapeHtml(message.message_text)}</span><span class="message-footer"><small>${new Date(message.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</small>${mine && !deleted ? `<span class="message-controls"><button type="button" data-edit-message aria-label="Edit message" title="Edit message">✎</button><button type="button" data-delete-message aria-label="Remove message" title="Remove message">×</button></span>` : ''}</span></article>`;
+        }).join('') || '<p class="chat-empty">Start the conversation by sending a message.</p>';
         renderedMessageIds = messageIds;
         if (wasNearBottom || !messageIds) list.scrollTop = list.scrollHeight;
     }
@@ -86,6 +91,80 @@ document.addEventListener('DOMContentLoaded', async () => {
             await Promise.all([refreshActiveMessages(), loadConversations(activeConversation)]);
         } catch (error) { alert(error.message); }
     };
+
+    $('#message-list').addEventListener('click', async event => {
+        const edit = event.target.closest('[data-edit-message]');
+        const remove = event.target.closest('[data-delete-message]');
+        if (!edit && !remove) return;
+        const article = event.target.closest('[data-message-id]');
+        if (!article) return;
+        if (edit) {
+            const currentText = article.querySelector('.message-content').textContent;
+            const editor = document.createElement('form');
+            editor.className = 'message-inline-editor';
+            editor.innerHTML = `<textarea maxlength="2000" aria-label="Edit message"></textarea><p class="message-edit-status" role="status"></p><div class="message-edit-actions"><button type="button" data-cancel-edit>Cancel</button><button type="submit" class="save">Save</button></div>`;
+            editor.querySelector('textarea').value = currentText;
+            article.classList.add('is-editing');
+            article.replaceChildren(editor);
+            editor.querySelector('textarea').focus();
+            editor.querySelector('textarea').setSelectionRange(currentText.length, currentText.length);
+            return;
+        }
+        if (remove) {
+            pendingRemoveMessageId = article.dataset.messageId;
+            removeStatus.textContent = '';
+            removeButton.disabled = false;
+            removeDialog.showModal();
+        }
+    });
+
+    $('#message-list').addEventListener('click', async event => {
+        const cancel = event.target.closest('[data-cancel-edit]');
+        if (!cancel) return;
+        renderedMessageIds = null;
+        await refreshActiveMessages(true);
+    });
+
+    $('#message-list').addEventListener('submit', async event => {
+        const editor = event.target.closest('.message-inline-editor');
+        if (!editor) return;
+        event.preventDefault();
+        const article = editor.closest('[data-message-id]');
+        const save = editor.querySelector('[type="submit"]');
+        const messageText = editor.querySelector('textarea').value.trim();
+        if (!messageText) { editor.querySelector('.message-edit-status').textContent = 'Message cannot be empty.'; return; }
+        save.disabled = true;
+        editor.querySelector('.message-edit-status').textContent = '';
+        try {
+            await api(`/social/messages/${article.dataset.messageId}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ message_text: messageText })
+            });
+            renderedMessageIds = null;
+            await Promise.all([refreshActiveMessages(true), loadConversations(activeConversation)]);
+        } catch (error) {
+            editor.querySelector('.message-edit-status').textContent = error.message;
+            save.disabled = false;
+        }
+    });
+
+    removeDialog.querySelector('[data-cancel-remove]').addEventListener('click', () => removeDialog.close());
+    removeButton.addEventListener('click', async () => {
+        if (!pendingRemoveMessageId) return;
+        removeButton.disabled = true;
+        removeStatus.textContent = '';
+        try {
+            await api(`/social/messages/${pendingRemoveMessageId}`, { method: 'DELETE' });
+            removeDialog.close();
+            pendingRemoveMessageId = null;
+            renderedMessageIds = null;
+            await Promise.all([refreshActiveMessages(), loadConversations(activeConversation)]);
+        } catch (error) {
+            removeStatus.textContent = error.message;
+            removeButton.disabled = false;
+        }
+    });
 
     setInterval(async () => {
         if (!activeConversation || refreshing || document.hidden) return;

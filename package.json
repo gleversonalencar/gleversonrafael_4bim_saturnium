@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node backend/server.js",
     "dev": "nodemon backend/server.js",
-    "migrate:projects": "node backend/scripts/migrate-projects.js"
+    "migrate:projects": "node backend/scripts/migrate-projects.js",
+    "migrate:messages": "node backend/scripts/migrate-messages.js"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",

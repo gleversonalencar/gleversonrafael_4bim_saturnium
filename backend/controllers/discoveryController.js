@@ -13,6 +13,34 @@ const saveUploadedImage = (buffer, imgId) => {
     fs.writeFileSync(targetPath, buffer);
 };
 
+async function allocateDiscoveryImageId(client) {
+    const sequenceResult = await client.query(
+        "SELECT pg_get_serial_sequence('public.discovery', 'img_id') AS sequence_name"
+    );
+    const sequenceName = sequenceResult.rows[0].sequence_name;
+    const maxResult = await client.query(
+        'SELECT COALESCE(MAX(img_id), 0)::bigint AS max_img_id FROM public.discovery'
+    );
+    const maxImgId = Number(maxResult.rows[0].max_img_id);
+
+    // Repair sequence drift (for example after importing a database dump).
+    await client.query('SELECT setval($1::regclass, $2, $3)', [
+        sequenceName,
+        maxImgId || 1,
+        maxImgId > 0
+    ]);
+
+    // Image files can outlive rolled-back database transactions. Never reuse one.
+    while (true) {
+        const nextResult = await client.query(
+            'SELECT nextval($1::regclass) AS img_id',
+            [sequenceName]
+        );
+        const imgId = Number(nextResult.rows[0].img_id);
+        if (!fs.existsSync(path.join(IMAGES_DIR, `${imgId}.png`))) return imgId;
+    }
+}
+
 function parseProjectIds(value) {
     if (value === undefined) return null;
     const raw = Array.isArray(value) ? value : String(value).split(',').filter(Boolean);
@@ -36,10 +64,7 @@ async function syncDiscoveryProjects(client, discoveryId, planetId, value) {
             const error = new Error('You can only assign discoveries to projects you belong to.'); error.status = 403; throw error;
         }
     }
-    await client.query(`DELETE FROM public.project_discovery pd USING public.project p
-        WHERE pd.project_id = p.project_id AND pd.discovery_id = $1
-        AND (p.owner_id = $2 OR EXISTS (SELECT 1 FROM public.project_member m
-            WHERE m.project_id = p.project_id AND m.planet_id = $2 AND m.status = 'accepted'))`, [discoveryId, planetId]);
+    await client.query('DELETE FROM public.project_discovery WHERE discovery_id = $1', [discoveryId]);
     for (const projectId of projectIds) {
         await client.query(`INSERT INTO public.project_discovery (project_id, discovery_id)
             VALUES ($1, $2) ON CONFLICT DO NOTHING`, [projectId, discoveryId]);
@@ -80,12 +105,39 @@ async function syncDiscoveryGalaxies(client, discoveryId, planetId, value) {
             if (!allowedSystem.rows.length) throw Object.assign(new Error('You can only choose systems you belong to.'), { status: 403 });
         }
     }
-    await client.query(`DELETE FROM public.galaxy_discovery gd USING public.galaxy g WHERE gd.galaxy_id=g.galaxy_id AND gd.discovery_id=$1
-        AND (g.owner_id=$2 OR EXISTS(SELECT 1 FROM public.galaxy_member gm WHERE gm.galaxy_id=g.galaxy_id AND gm.planet_id=$2 AND gm.status='accepted'))`, [discoveryId, planetId]);
+    await client.query('DELETE FROM public.galaxy_discovery WHERE discovery_id=$1', [discoveryId]);
     for (const selection of selections) await client.query('INSERT INTO public.galaxy_discovery(galaxy_id,discovery_id,system_id) VALUES($1,$2,$3) ON CONFLICT DO NOTHING', [selection.galaxy_id, discoveryId, selection.system_id]);
 }
 
 const discoveryController = {
+    searchAssociations: async (req, res) => {
+        try {
+            const planetId = String(req.params.planetname || '').trim();
+            const term = String(req.query.q || '').trim();
+            const planet = await query('SELECT 1 FROM public.planet WHERE unique_planetname=$1', [planetId]);
+            if (!planet.rows.length) return res.status(404).json({ message: 'Planet not found.' });
+            const [projects, galaxyRows] = await Promise.all([
+                query(`SELECT p.project_id,p.title,p.icon_id,p.owner_id,owner.planet_name AS owner_name
+                    FROM public.project p JOIN public.planet owner ON owner.unique_planetname=p.owner_id
+                    WHERE (p.owner_id=$1 OR EXISTS(SELECT 1 FROM public.project_member m WHERE m.project_id=p.project_id AND m.planet_id=$1 AND m.status='accepted'))
+                    AND ($2='' OR p.title ILIKE $3 OR p.description ILIKE $3 OR p.owner_id ILIKE $3) ORDER BY p.updated_at DESC`, [planetId, term, `%${term}%`]),
+                query(`SELECT g.galaxy_id,g.name,g.owner_id FROM public.galaxy g
+                    WHERE (g.owner_id=$1 OR EXISTS(SELECT 1 FROM public.galaxy_member m WHERE m.galaxy_id=g.galaxy_id AND m.planet_id=$1 AND m.status='accepted'))
+                    AND ($2='' OR g.name ILIKE $3) ORDER BY g.name`, [planetId, term, `%${term}%`])
+            ]);
+            const galaxies = await Promise.all(galaxyRows.rows.map(async galaxy => {
+                const systems = await query(`SELECT s.system_id,s.name,s.color_index FROM public.galaxy_system s
+                    WHERE s.galaxy_id=$1 AND ($2 OR EXISTS(SELECT 1 FROM public.galaxy_system_member sm WHERE sm.system_id=s.system_id AND sm.planet_id=$3)) ORDER BY s.name`,
+                    [galaxy.galaxy_id, galaxy.owner_id === planetId, planetId]);
+                return { ...galaxy, systems: systems.rows };
+            }));
+            res.json({ projects: projects.rows, galaxies });
+        } catch (error) {
+            console.error('Could not load discovery associations:', error);
+            res.status(500).json({ message: 'Could not load projects and galaxies right now.' });
+        }
+    },
+
     searchPlanets: async (req, res) => {
         try {
             const queryParam = (req.query.q || "").trim();
@@ -194,6 +246,7 @@ const discoveryController = {
                 COALESCE((SELECT count(*)::int FROM public.discovery_like l WHERE l.discovery_id=d.discovery_id),0) AS incentive_count,
                 COALESCE((SELECT count(*)::int FROM public.discovery_comment c WHERE c.discovery_id=d.discovery_id),0) AS comment_count,
                 EXISTS(SELECT 1 FROM public.discovery_like l WHERE l.discovery_id=d.discovery_id AND l.planet_id=$2) AS is_incentivized,
+                COALESCE(d.planet_id=$2,FALSE) AS is_owner,
                 COALESCE((SELECT count(*)::int FROM public.planet_follow f WHERE f.followed_id=d.planet_id),0) AS follower_count,
                 EXISTS(SELECT 1 FROM public.planet_follow f WHERE f.follower_id=$2 AND f.followed_id=d.planet_id) AS is_following,
                 COALESCE((SELECT json_agg(json_build_object('id',g.galaxy_id,'name',g.name) ORDER BY g.name)
@@ -223,6 +276,7 @@ const discoveryController = {
                 (SELECT count(*)::int FROM public.discovery_like l WHERE l.discovery_id=d.discovery_id) AS incentive_count,
                 (SELECT count(*)::int FROM public.discovery_comment c WHERE c.discovery_id=d.discovery_id) AS comment_count,
                 EXISTS(SELECT 1 FROM public.discovery_like l WHERE l.discovery_id=d.discovery_id AND l.planet_id=$2) AS is_incentivized,
+                COALESCE(d.planet_id=$2,FALSE) AS is_owner,
                 (SELECT count(*)::int FROM public.planet_follow f WHERE f.followed_id=d.planet_id) AS follower_count,
                 EXISTS(SELECT 1 FROM public.planet_follow f WHERE f.follower_id=$2 AND f.followed_id=d.planet_id) AS is_following,
                 COALESCE((SELECT json_agg(json_build_object('id',g.galaxy_id,'name',g.name) ORDER BY g.name)
@@ -244,6 +298,7 @@ const discoveryController = {
     shareDiscovery: async (req, res) => {
         let client;
         let imagePath;
+        let imageCreated = false;
         try {
             if (!req.file || !req.file.mimetype.startsWith('image/')) {
                 return res.status(400).json({ message: 'Choose a photo to share.' });
@@ -261,18 +316,19 @@ const discoveryController = {
                 'SELECT COALESCE(MAX(discovery_id), 0) + 1 AS next_id FROM public.discovery'
             );
             const discoveryId = Number(idResult.rows[0].next_id);
+            const imgId = await allocateDiscoveryImageId(client);
             const result = await client.query(
                 `INSERT INTO public.discovery (discovery_id, planet_id, img_id, caption)
-                 VALUES ($1, $2, DEFAULT, $3)
+                 VALUES ($1, $2, $3, $4)
                  RETURNING discovery_id, planet_id AS planetname, caption, img_id`,
-                [discoveryId, planetname, caption]
+                [discoveryId, planetname, imgId, caption]
             );
 
             const imageBuffer = await sharp(req.file.buffer).rotate().png().toBuffer();
-            const imgId = result.rows[0].img_id;
             imagePath = path.join(IMAGES_DIR, `${imgId}.png`);
             if (!fs.existsSync(IMAGES_DIR)) fs.mkdirSync(IMAGES_DIR, { recursive: true });
             fs.writeFileSync(imagePath, imageBuffer, { flag: 'wx' });
+            imageCreated = true;
             await syncDiscoveryProjects(client, discoveryId, planetname, req.body.project_ids);
             await syncDiscoveryGalaxies(client, discoveryId, planetname, req.body.galaxy_selections);
             await client.query(`INSERT INTO public.app_notification(recipient_id,actor_id,notification_type,discovery_id)
@@ -287,7 +343,7 @@ const discoveryController = {
             res.status(201).json({ message: 'Discovery shared successfully.', discovery: result.rows[0] });
         } catch (error) {
             if (client) await client.query('ROLLBACK').catch(() => {});
-            if (imagePath && fs.existsSync(imagePath)) fs.unlinkSync(imagePath);
+            if (imageCreated && imagePath && fs.existsSync(imagePath)) fs.unlinkSync(imagePath);
             console.error('Error sharing discovery:', error);
             if (/unsupported image format|input buffer contains|invalid image/i.test(error.message || '')) {
                 return res.status(400).json({ message: 'The selected photo could not be read.' });
@@ -487,7 +543,7 @@ const discoveryController = {
 
             // Save the image buffer using the returned img_id
             saveUploadedImage(req.file.buffer, createdDiscovery.img_id);
-            await syncDiscoveryProjects(client, createdDiscovery.discovery_id, req.user.unique_planetname, req.body.project_ids);
+            await syncDiscoveryProjects(client, createdDiscovery.discovery_id, planetname, req.body.project_ids);
             await syncDiscoveryGalaxies(client, createdDiscovery.discovery_id, planetname, req.body.galaxy_selections);
             await client.query(`INSERT INTO public.app_notification(recipient_id,actor_id,notification_type,discovery_id)
                 SELECT recipient_id,$1,'discovery_post',$2 FROM (
@@ -549,7 +605,7 @@ const discoveryController = {
                 saveUploadedImage(req.file.buffer, targetImgId);
             }
 
-            await syncDiscoveryProjects(client, discovery_id, req.user.unique_planetname, req.body.project_ids);
+            await syncDiscoveryProjects(client, discovery_id, planetname, req.body.project_ids);
             await syncDiscoveryGalaxies(client, discovery_id, planetname, req.body.galaxy_selections);
             await client.query('COMMIT');
 

@@ -1,23 +1,13 @@
-# SQL installation
+# Banco de dados Saturnium — snapshot de 07/12/2026
 
-These files are the complete SQL setup for a **new, empty Saturnium database**. They replace the old migration chain; do not run the old migration files from previous versions.
+Estes arquivos foram extraídos do banco PostgreSQL conectado ao projeto. Aplicam-se em ordem a um banco de dados PostgreSQL novo e vazio, usando o mesmo usuário configurado como `DB_USER` em `backend/.env` para que esse usuário seja dono dos objetos.
 
-## Install
+1. `00_schema.sql` — schemas, sequências e tabelas.
+2. `01_data.sql` — todos os registros atuais e estados das sequências.
+3. `02_constraints.sql` — chaves, restrições e índices.
 
-1. Create an empty PostgreSQL database named `saturnium` (or choose another name and use the same name in `backend/.env`).
-2. From the repository root, run:
+Depois, instale as dependências (`npm install`) e inicie o projeto (`npm start`) na raiz do repositório. O arquivo `backend/.env` ainda precisa apontar para esse banco; ele não é incluído nos SQLs.
 
-   ```sh
-   psql -v ON_ERROR_STOP=1 -U your_postgres_user -d saturnium -f sql-files/00_schema.sql
-   psql -v ON_ERROR_STOP=1 -U your_postgres_user -d saturnium -f sql-files/01_seed.sql
-   psql -U your_postgres_user -d saturnium -f sql-files/02_verify.sql
-   ```
+O snapshot contém 24 tabelas, 143 linhas, 10 sequências, 79 restrições e 44 índices. A tabela de contribuição contém o registro simulado que já estava no banco; não há integração de pagamento real nem transações de pagamento no snapshot.
 
-`00_schema.sql` creates the complete application schema, including the `system_sender` notification field and contribution tables. `01_seed.sql` loads the demo accounts and related example data. `02_verify.sql` reports row counts for every table and checks the core relationships. The installer intentionally does not drop tables. Use a fresh database so it cannot overwrite existing project data. For an older Saturnium database that already has the core tables, use `03_repair_existing_contributions.sql` instead of the fresh-install scripts; it adds the missing contribution fields and notification constraint without deleting existing rows. Back up first.
-
-## Demo login
-
-The seeded demo accounts use the password `password`. For example, log in with `carlos.planet@gmail.com` and that password. This shared password is only for local coursework demonstrations. Expired seed sessions are intentionally unusable; sign in to receive a real session cookie.
-
-All discovery sample rows use image IDs 4–23 to correspond with the included image files. Simulated contribution rows and notifications are sample records; the application does not process real payments.
-
+Os arquivos são para uma base vazia. Não os execute sobre uma base já preenchida.

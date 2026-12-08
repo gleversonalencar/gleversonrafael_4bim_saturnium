@@ -39,9 +39,9 @@ function parseGalaxySelections(value) {
     return [...unique.values()];
 }
 
-async function syncProjectGalaxies(client, projectIdValue, planetId, value) {
+async function syncProjectGalaxies(client, projectIdValue, planetId, value, admin = false) {
     const ownership = await client.query('SELECT owner_id FROM public.project WHERE project_id=$1', [projectIdValue]);
-    if (!ownership.rows.length || ownership.rows[0].owner_id !== planetId) return;
+    if (!ownership.rows.length || (!admin && ownership.rows[0].owner_id !== planetId)) return;
     const selections = parseGalaxySelections(value);
     if (selections.length) {
         const ids = [...new Set(selections.map(item => item.galaxy_id))];
@@ -55,7 +55,8 @@ async function syncProjectGalaxies(client, projectIdValue, planetId, value) {
             if (!systemAccess.rows.length) throw Object.assign(new Error('You can only choose systems you belong to.'), { status: 403 });
         }
     }
-    await client.query(`DELETE FROM public.galaxy_project gp USING public.galaxy g WHERE gp.galaxy_id=g.galaxy_id AND gp.project_id=$1
+    if (admin) await client.query('DELETE FROM public.galaxy_project WHERE project_id=$1', [projectIdValue]);
+    else await client.query(`DELETE FROM public.galaxy_project gp USING public.galaxy g WHERE gp.galaxy_id=g.galaxy_id AND gp.project_id=$1
         AND (g.owner_id=$2 OR EXISTS(SELECT 1 FROM public.galaxy_member gm WHERE gm.galaxy_id=g.galaxy_id AND gm.planet_id=$2 AND gm.status='accepted'))`, [projectIdValue, planetId]);
     for (const selection of selections) await client.query('INSERT INTO public.galaxy_project(galaxy_id,project_id,system_id) VALUES($1,$2,$3) ON CONFLICT DO NOTHING', [selection.galaxy_id, projectIdValue, selection.system_id]);
 }
@@ -276,8 +277,27 @@ exports.membership = async (req, res) => {
 };
 
 exports.adminList = async (req, res) => {
-    try { const result = await query(`${projectSelect} ORDER BY p.created_at DESC`, [req.user.unique_planetname]); res.json({ projects: result.rows }); }
+    try { const result = await query(`SELECT base.*, COALESCE((SELECT json_agg(json_build_object('galaxy_id',gp.galaxy_id,'system_id',gp.system_id) ORDER BY gp.galaxy_id,gp.system_id NULLS FIRST) FROM public.galaxy_project gp WHERE gp.project_id=base.project_id),'[]'::json) AS galaxy_selections FROM (${projectSelect}) base ORDER BY base.created_at DESC`, [req.user.unique_planetname]); res.json({ projects: result.rows }); }
     catch (error) { console.error('Could not list projects for admin:', error); res.status(500).json({ message: 'Could not load projects.' }); }
+};
+
+exports.adminGalaxyOptions = async (req, res) => {
+    try {
+        const planetId = String(req.params.planetname || '').trim();
+        const term = String(req.query.q || '').trim();
+        const planet = await query('SELECT 1 FROM public.planet WHERE unique_planetname=$1', [planetId]);
+        if (!planet.rows.length) return res.status(404).json({ message: 'Owner planet not found.' });
+        const rows = await query(`SELECT g.galaxy_id,g.name,g.owner_id FROM public.galaxy g
+            WHERE (g.owner_id=$1 OR EXISTS(SELECT 1 FROM public.galaxy_member m WHERE m.galaxy_id=g.galaxy_id AND m.planet_id=$1 AND m.status='accepted'))
+            AND ($2='' OR g.name ILIKE $3) ORDER BY g.name`, [planetId,term,`%${term}%`]);
+        const galaxies = await Promise.all(rows.rows.map(async galaxy => {
+            const systems = await query(`SELECT s.system_id,s.name,s.color_index FROM public.galaxy_system s
+                WHERE s.galaxy_id=$1 AND ($2 OR EXISTS(SELECT 1 FROM public.galaxy_system_member sm WHERE sm.system_id=s.system_id AND sm.planet_id=$3)) ORDER BY s.name`,
+                [galaxy.galaxy_id,galaxy.owner_id===planetId,planetId]);
+            return {...galaxy,systems:systems.rows};
+        }));
+        res.json({galaxies});
+    } catch (error) { console.error('Could not load owner planet galaxies for administration:',error); res.status(500).json({message:'Could not load galaxies for this planet.'}); }
 };
 
 exports.adminCreate = async (req, res) => {
@@ -293,12 +313,14 @@ exports.adminCreate = async (req, res) => {
         const icon = await saveImage(req.files?.icon?.[0], id, 'icon');
         const cover = await saveImage(req.files?.cover?.[0], id, 'cover');
         await client.query('UPDATE public.project SET icon_id=$1, cover_id=$2 WHERE project_id=$3', [icon, cover, id]);
+        await syncProjectGalaxies(client,id,ownerId,req.body.galaxy_selections,true);
         await client.query('COMMIT');
         res.status(201).json({ project: await getProject(id, req.user.unique_planetname) });
     } catch (error) {
         if (client) await client.query('ROLLBACK').catch(() => {});
         console.error('Could not create project as admin:', error);
         if (error.code === '23503') return res.status(400).json({ message: 'That owner planet was not found.' });
+        if (error.status) return res.status(error.status).json({message:error.message});
         res.status(500).json({ message: 'Could not create this project.' });
     } finally { client?.release(); }
 };
@@ -311,12 +333,17 @@ exports.adminUpdate = async (req, res) => {
         if (!id || !title || title.length > 120 || description.length > 5000 || !ownerId) return res.status(400).json({ message: 'Provide a valid ID, title, owner, and description.' });
         const icon = await saveImage(req.files?.icon?.[0], id, 'icon');
         const cover = await saveImage(req.files?.cover?.[0], id, 'cover');
-        const result = await query(`UPDATE public.project SET title=$1, description=$2, owner_id=$3,
-            icon_id=COALESCE($4, icon_id), cover_id=COALESCE($5, cover_id), updated_at=NOW()
-            WHERE project_id=$6 RETURNING project_id`, [title, description, ownerId, icon, cover, id]);
-        if (!result.rows.length) return res.status(404).json({ message: 'Project not found.' });
+        const client = await pool.connect();
+        try { await client.query('BEGIN');
+            const result = await client.query(`UPDATE public.project SET title=$1, description=$2, owner_id=$3,
+                icon_id=COALESCE($4, icon_id), cover_id=COALESCE($5, cover_id), updated_at=NOW()
+                WHERE project_id=$6 RETURNING project_id`, [title, description, ownerId, icon, cover, id]);
+            if (!result.rows.length) { await client.query('ROLLBACK'); return res.status(404).json({ message: 'Project not found.' }); }
+            await syncProjectGalaxies(client,id,ownerId,req.body.galaxy_selections,true);
+            await client.query('COMMIT');
+        } catch (error) { await client.query('ROLLBACK').catch(()=>{}); throw error; } finally { client.release(); }
         res.json({ project: await getProject(id, req.user.unique_planetname) });
-    } catch (error) { console.error('Could not update project as admin:', error); if (error.code === '23503') return res.status(400).json({ message: 'That owner planet was not found.' }); res.status(500).json({ message: 'Could not update this project.' }); }
+    } catch (error) { console.error('Could not update project as admin:', error); if (error.code === '23503') return res.status(400).json({ message: 'That owner planet was not found.' }); if(error.status)return res.status(error.status).json({message:error.message}); res.status(500).json({ message: 'Could not update this project.' }); }
 };
 
 exports.adminDelete = async (req, res) => {

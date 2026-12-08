@@ -5,7 +5,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const listMessage = document.getElementById('galaxy-admin-list-message');
   const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const api = async (path, options = {}) => {
-    const response = await window.saturniumFetch(path, {headers:{'Content-Type':'application/json'}, ...options});
+    const headers = options.body instanceof FormData ? {} : {'Content-Type':'application/json'};
+    const response = await window.saturniumFetch(path, {headers, ...options});
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.message || 'The request could not be completed.');
     return data;
@@ -19,14 +20,16 @@ document.addEventListener('DOMContentLoaded', () => {
       listMessage.textContent = `${data.galaxies.length} galaxies`;
     } catch (error) { rows.replaceChildren(); listMessage.textContent = error.message; }
   }
-  function clearForm() { form.reset(); form.elements.galaxy_id.value = ''; form.elements.is_public.checked = true; document.getElementById('galaxy-admin-title').textContent = 'Create galaxy'; message.textContent = ''; }
+  function setImagePreview(id, fileId, kind) { const image=document.getElementById(id); const placeholder=image.previousElementSibling; image.src=fileId?`${window.SATURNIUM_API_ORIGIN}/images/galaxies/${encodeURIComponent(fileId)}`:''; image.hidden=!fileId; placeholder.hidden=Boolean(fileId); }
+  function clearForm() { form.reset(); form.elements.galaxy_id.value = ''; form.elements.is_public.checked = true; setImagePreview('galaxy-icon-preview',null); setImagePreview('galaxy-cover-preview',null); document.getElementById('galaxy-admin-title').textContent = 'Create galaxy'; message.textContent = ''; }
+  document.querySelectorAll('[data-galaxy-image]').forEach(zone=>{const input=zone.querySelector('input[type=file]'),image=zone.querySelector('img'),placeholder=zone.querySelector('span');zone.addEventListener('click',event=>{if(event.target!==input)input.click()});zone.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();input.click()}});zone.addEventListener('dragover',event=>{event.preventDefault();zone.classList.add('drag-over')});zone.addEventListener('dragleave',()=>zone.classList.remove('drag-over'));zone.addEventListener('drop',event=>{event.preventDefault();zone.classList.remove('drag-over');const file=event.dataTransfer.files[0];if(file?.type.startsWith('image/')){const transfer=new DataTransfer();transfer.items.add(file);input.files=transfer.files;preview(file)}});input.addEventListener('change',()=>{if(input.files[0])preview(input.files[0])});function preview(file){image.src=URL.createObjectURL(file);image.hidden=false;placeholder.hidden=true}});
   form.addEventListener('submit', async event => {
     event.preventDefault();
-    const data = Object.fromEntries(new FormData(form));
-    data.is_public = form.elements.is_public.checked;
-    const id = data.galaxy_id; delete data.galaxy_id;
+    const body = new FormData(form);
+    body.set('is_public', String(form.elements.is_public.checked));
+    const id = body.get('galaxy_id'); body.delete('galaxy_id');
     try {
-      await api(id ? `/galaxies/admin/${id}` : '/galaxies/admin', {method:id?'PUT':'POST',body:JSON.stringify(data)});
+      await api(id ? `/galaxies/admin/${id}` : '/galaxies/admin', {method:id?'PUT':'POST',body});
       clearForm(); await loadGalaxies(); message.textContent = 'Galaxy saved.';
     } catch (error) { message.textContent = error.message; }
   });
@@ -40,6 +43,7 @@ document.addEventListener('DOMContentLoaded', () => {
         form.elements.name.value = galaxy.name; form.elements.description.value = galaxy.description || '';
         form.elements.country.value = galaxy.country || ''; form.elements.region.value = galaxy.region || '';
         form.elements.city.value = galaxy.city || ''; form.elements.is_public.checked = galaxy.is_public;
+        form.elements.icon.value=''; form.elements.cover.value=''; setImagePreview('galaxy-icon-preview',galaxy.icon_id); setImagePreview('galaxy-cover-preview',galaxy.cover_id);
         document.getElementById('galaxy-admin-title').textContent = `Edit ${galaxy.name}`;
         message.textContent = '';
       } catch (error) { message.textContent = error.message; }

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Manage projects · Saturnium</title>
-  <link rel="stylesheet" href="../discovery/discovery.css"><link rel="stylesheet" href="../menu/menu.css"><link rel="stylesheet" href="projects-admin.css">
+  <link rel="stylesheet" href="../discovery/discovery.css"><link rel="stylesheet" href="../menu/menu.css"><link rel="stylesheet" href="../galaxy-picker.css"><link rel="stylesheet" href="projects-admin.css">
 </head>
 <body>
   <div class="page-container project-admin-page">
@@ -13,6 +13,7 @@
         <form id="admin-project-form" enctype="multipart/form-data">
           <label>Project ID <input name="project_id" readonly placeholder="Assigned automatically"></label>
           <label>Owner planet name <input name="owner_id" maxlength="64" required placeholder="uniqueplanetname"></label>
+          <label>Galaxies<p class="project-association-help">Select galaxies the owner planet belongs to.</p><div class="galaxy-picker" id="admin-project-galaxy-picker"></div></label>
           <label>Project title <input name="title" maxlength="120" required></label>
           <label>Description <textarea name="description" maxlength="5000" rows="5"></textarea></label>
           <div class="admin-upload-row">
@@ -29,6 +30,6 @@
     </main>
   </div>
   <dialog class="admin-project-delete" id="admin-project-delete"><form method="dialog"><button class="admin-delete-close" type="submit" aria-label="Close">×</button><p class="eyebrow">Delete project</p><h2>Are you sure?</h2><p>This permanently deletes the project, its team, and its links to discoveries.</p><label>Type <strong id="admin-delete-name"></strong> to confirm<input id="admin-delete-input" autocomplete="off"></label><p class="admin-delete-message" id="admin-delete-message" role="status"></p><div class="admin-actions"><button class="admin-secondary" type="submit">Cancel</button><button class="admin-delete-confirm" id="admin-delete-confirm" type="button" disabled>Delete project</button></div></form></dialog>
-  <script src="../api-config.js"></script><script src="../menu/menu.js"></script><script src="projects-admin.js"></script>
+  <script src="../api-config.js"></script><script src="../galaxy-picker.js"></script><script src="../menu/menu.js"></script><script src="projects-admin.js"></script>
 </body>
 </html>

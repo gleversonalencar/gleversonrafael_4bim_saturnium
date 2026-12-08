@@ -20,6 +20,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const txtAviso = document.getElementById("txtAviso");
     const outputSaida = document.getElementById("outputSaida");
     let projectPicker;
+    let galaxyPicker;
 
     const API_DISCOVERIES_URL = "/discoveries";
     const API_PLANETS_SEARCH_URL = "/discoveries/planets/search";
@@ -30,7 +31,9 @@ document.addEventListener("DOMContentLoaded", () => {
     init();
 
     async function init() {
-        projectPicker = await window.bindProjectPicker(document.getElementById('discovery-project-picker'));
+        const associationEndpoint = planet => `/discoveries/planets/${encodeURIComponent(planet)}/associations`;
+        projectPicker = await window.bindProjectPicker(document.getElementById('discovery-project-picker'), [], { endpoint: associationEndpoint });
+        galaxyPicker = await window.bindGalaxyPicker(document.getElementById('discovery-galaxy-picker'), [], { endpoint: associationEndpoint });
         await loadDiscoveriesList();
         resetToInitialState();
         bindEvents();
@@ -45,6 +48,7 @@ document.addEventListener("DOMContentLoaded", () => {
         btCancelar.addEventListener("click", resetToInitialState);
 
         inputSearchPlanetname.addEventListener("input", handlePlanetnameSearchInput);
+        inputSearchPlanetname.addEventListener("input", () => { selectUniquePlanetname.value = ""; projectPicker?.setPlanet(""); galaxyPicker?.setPlanet(""); });
         inputSearchPlanetname.addEventListener("focus", () => {
             if (inputSearchPlanetname.value.trim().length > 0) {
                 dropdownPlanetnameList.style.display = "block";
@@ -79,6 +83,7 @@ document.addEventListener("DOMContentLoaded", () => {
         inputImagem.disabled = disabled;
         if (inputImgId) inputImgId.disabled = true; // img_id is read-only / auto-generated
         projectPicker?.setDisabled(disabled);
+        galaxyPicker?.setDisabled(disabled);
     }
 
     function resetToInitialState() {
@@ -98,6 +103,7 @@ document.addEventListener("DOMContentLoaded", () => {
         inputImagem.value = "";
         imgDiscovery.src = DEFAULT_IMAGE_URL;
         projectPicker?.clear();
+        galaxyPicker?.clear();
 
         setInputsDisabled(true);
 
@@ -149,6 +155,8 @@ document.addEventListener("DOMContentLoaded", () => {
                     inputSearchPlanetname.value = acc.planetname;
                     selectUniquePlanetname.value = acc.planetname;
                     dropdownPlanetnameList.style.display = "none";
+                    projectPicker?.setPlanet(acc.planetname);
+                    galaxyPicker?.setPlanet(acc.planetname);
                 });
                 dropdownPlanetnameList.appendChild(item);
             });
@@ -224,7 +232,10 @@ document.addEventListener("DOMContentLoaded", () => {
             if (!response.ok) throw new Error("Server error");
 
             const discovery = await response.json();
+            await projectPicker.setPlanet(discovery.planetname || "");
             projectPicker.setSelectedIds(discovery.project_ids || []);
+            await galaxyPicker.setPlanet(discovery.planetname || "");
+            galaxyPicker.setSelections(discovery.galaxy_selections || []);
 
             if (inputImgId) inputImgId.value = discovery.img_id;
 
@@ -255,9 +266,11 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    function handlePrepareInsert() {
+    async function handlePrepareInsert() {
         currentOperation = "insert";
+        if (selectUniquePlanetname.value) { await projectPicker.setPlanet(selectUniquePlanetname.value); await galaxyPicker.setPlanet(selectUniquePlanetname.value); }
         projectPicker.setDisabled(false);
+        galaxyPicker.setDisabled(false);
         btInserir.style.display = "none";
         btSalvar.style.display = "inline-flex";
         setBannerMessage("Select a planet, fill the caption, choose an image, and click Save.");
@@ -267,6 +280,7 @@ document.addEventListener("DOMContentLoaded", () => {
         currentOperation = "update";
         setInputsDisabled(false);
         projectPicker.setDisabled(false);
+        galaxyPicker.setDisabled(false);
 
         btAlterar.style.display = "none";
         btExcluir.style.display = "none";
@@ -296,6 +310,7 @@ document.addEventListener("DOMContentLoaded", () => {
         formData.append("planetname", planetname);
         formData.append("caption", caption);
         formData.append("project_ids", projectPicker.getSelectedIds().join(','));
+        formData.append("galaxy_selections", JSON.stringify(galaxyPicker.getSelections()));
 
         if (inputImagem.files[0]) {
             formData.append("image", inputImagem.files[0]);
